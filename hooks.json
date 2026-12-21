@@ -1,0 +1,26 @@
+{
+  "swarm-bridge-inbox": {
+    "enabled": true,
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 -B hooks/inbox.py session-start",
+        "timeout": 10
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python3 -B hooks/inbox.py pre-invocation",
+        "timeout": 10
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 -B hooks/inbox.py stop",
+        "timeout": 10
+      }
+    ]
+  }
+}
