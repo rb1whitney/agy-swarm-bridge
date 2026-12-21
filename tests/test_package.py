@@ -20,6 +20,8 @@ EXPECTED_SKILLS = {
     "swarm-board",
     "swarm-team",
     "swarm-doctor",
+    "swarm-capabilities",
+    "swarm-reply",
     "swarm-dashboard",
     "swarm-watch",
 }
@@ -33,6 +35,7 @@ USER_ONLY_SKILLS = {
     "swarm-cancel",
     # say posts as the user, whose words the agents treat as requirements; team changes who is paid to work.
     "swarm-say",
+    "swarm-reply",
     "swarm-team",
     # the page can approve and apply, so opening it is the user's call
     "swarm-dashboard",

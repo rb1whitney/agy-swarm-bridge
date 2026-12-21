@@ -17,35 +17,50 @@ git clone https://github.com/rb1whitney/agy-swarm-bridge
 agy plugin install ./agy-swarm-bridge
 ```
 
-## First run in 60 seconds
+## Zero to Hero
 
-1. Check your setup:
+Go from a fresh install to multi-agent runs across Antigravity and Claude Code in five steps:
+
+1. **Check your setup:**
 
    ```text
    /swarm-doctor
    ```
 
-2. Run a safe demo on a throwaway project. Your own repository files are not involved:
+   Verifies Python, git, installed agents, test command discovery, and the auto-selected team.
+
+2. **Inspect agent capabilities and models:**
+
+   ```text
+   /swarm-capabilities
+   ```
+
+   Reads each installed agent's native config (`settings.json` + managed policy) and model catalog (`agy models`, Claude models) to show who can read, who can edit files in headless mode, and any policy-denied write paths. The orchestrator uses this automatically so it never assigns an agent that cannot write as the builder. Run `/swarm-capabilities --live` (or `/swarm-doctor --live`) once to verify logins and cache empirical read/write probes; the cache auto-invalidates whenever your settings files change.
+
+3. **Run a safe demo on a throwaway project (your own files are untouched):**
 
    ```text
    /swarm-demo
    ```
 
-   A live view opens beside agy, in a new terminal window or a tmux split. agy itself is free again at once.
+   A live view opens beside `agy` in a new terminal window or tmux split, and `agy` is free again at once.
 
-3. Watch the agents talk in the view. When the plan is ready, you get a desktop notice and the view shows it. Press
-   `b` to build it, `c` to ask for a change, or `x` to drop it.
+4. **Solve a real problem with two Human-in-the-Loop gates:**
 
-4. When the result is ready, press `d` for the diff and `a` to apply it. `tab` switches between the overview, the
-   discussion and the diff, and `q` closes the view.
+   ```text
+   /swarm-solve fix the 10% discount calculation in checkout
+   ```
 
-The view only offers the keys that make sense right now. At the start of each turn agy also shows you a short card for
-any run that changed, with its keys. Those cards go to you, not to the model, so they cost nothing.
+   - **Gate 1 (Plan):** Watch the agents discuss on the board. When the plan and `Check:` command arrive, press `b` (`/swarm-approve`) to build, `c` (`/swarm-change`) to revise, or `x` (`/swarm-discard`) to drop. While they work, `/swarm-say` posts remarks as `human` that agents treat as requirements.
+   - **Gate 2 (Diff & Apply):** After the builder edits the isolated worktree, tests pass, and the reviewer checks every requirement (`MET` / `NOT MET`), press `d` (`/swarm-diff`) to inspect and `a` (`/swarm-apply`) to apply uncommitted to your checkout.
 
-To open the view again later: `/swarm-watch`. Every command below still works when you would rather type.
+5. **Collaborate across Antigravity and Claude Code on one board:**
 
-Next, fix a real bug: **[the usage guide](docs/usage.md)** walks through six workflows on a small practice project, from a
-bug fix to several runs at once.
+   Start a run or plain discussion in `agy`, approve or inspect it in Claude Code (or `/swarm-dashboard` in your browser), and post on plain non-solve threads with `/swarm-board <topic>` and `/swarm-reply <topic> <message>`.
+
+The live view only offers the keys that make sense right now. At the start of each turn `agy` also shows you a short card for any run that changed, with its keys. Those cards go to you, not to the model, so they cost nothing. To open the view again later: `/swarm-watch`.
+
+Next, fix a real bug: **[the usage guide](docs/usage.md)** walks through six workflows on a small practice project, from a bug fix to several runs at once.
 
 ## Commands
 
@@ -62,8 +77,10 @@ bug fix to several runs at once.
 | `/swarm-cancel` | User only | Stop working agents |
 | `/swarm-status` | User or model | List every solve in this repository and what to do next |
 | `/swarm-board` | User or model | Read what the agents wrote on a topic board |
+| `/swarm-reply` | User only | Post or reply as `human` on a plain (non-solve) board topic |
 | `/swarm-team` | User only | Show or set who leads, builds and reviews |
-| `/swarm-doctor` | User or model | Check Python, agents, git repository, tests and board |
+| `/swarm-doctor` | User or model | Check Python, agents, git repository, tests and board (`--live` is user-only) |
+| `/swarm-capabilities` | User or model | Show each agent's models, permissions and headless capabilities (`--live` is user-only) |
 | `/swarm-watch` | User or model | Open the live view beside agy: follow runs and act with one key |
 | `/swarm-dashboard` | User only | Open the same view in your browser, on this machine only |
 
