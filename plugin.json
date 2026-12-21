@@ -1,0 +1,28 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "swarm-bridge",
+  "displayName": "Swarm Bridge",
+  "version": "0.1.0",
+  "description": "Have Antigravity, Claude Code and pi agree on a plan for one problem, build in a separate worktree, review the diff, and apply only when you say.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "/swarm-demo",
+    "/swarm-doctor",
+    "/swarm-status"
+  ],
+  "author": {
+    "name": "rb1whitney",
+    "url": "https://github.com/rb1whitney"
+  },
+  "homepage": "https://github.com/rb1whitney/agy-swarm-bridge",
+  "repository": "https://github.com/rb1whitney/agy-swarm-bridge",
+  "license": "Apache-2.0",
+  "keywords": [
+    "multi-agent",
+    "swarm",
+    "claude-code",
+    "pi",
+    "code-review",
+    "worktree"
+  ]
+}
