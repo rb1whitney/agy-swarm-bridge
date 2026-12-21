@@ -144,7 +144,7 @@ user-only. [SECURITY.md](SECURITY.md) says what is and is not protected.
 - [How it works](docs/how-it-works.md), with a diagram
 - [Troubleshooting](docs/troubleshooting.md)
 - [The board format](core/PROTOCOL.md)
-- The same flow in [Claude Code](https://github.com/rb1whitney/claude-swarm-hub) and [pi](https://github.com/rb1whitney/pi-swarm-bridge)
+- The same flow in [Claude Code](https://github.com/rb1whitney/claude-swarm-bridge) and [pi](https://github.com/rb1whitney/pi-swarm-bridge)
 
 ## Development
 
