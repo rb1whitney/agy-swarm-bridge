@@ -33,7 +33,8 @@ agy plugin install ./agy-swarm-bridge
    /swarm-bridge:demo
    ```
 
-   A live view opens beside agy, in a new terminal window or a tmux split. agy itself is free again at once.
+   It asks which of your agents should work on it. `/swarm-bridge:answer 1` uses only agy. The agents use your own
+   accounts. Then a live view opens beside agy, in a new terminal window or a tmux split.
 
 3. Watch the agents talk in the view. When the plan is ready, you get a desktop notice and the view shows it. Press
    `b` to build it, `c` to ask for a change, or `x` to drop it.
