@@ -45,33 +45,33 @@ git init -b main && git add . && git commit -m "Expenses"
 Start `agy` in that folder. Check your setup:
 
 ```text
-/swarm-doctor
+/swarm-bridge:doctor
 ```
 
 The agents use your own accounts, so each run costs what those agents cost. To keep practice cheap, pick small models. The
 order is lead, builder, reviewer, and the choice is saved for this repository:
 
 ```text
-/swarm-team claude:haiku,claude:haiku,claude:haiku
+/swarm-bridge:team claude:haiku,claude:haiku,claude:haiku
 ```
 
-`/swarm-team auto` goes back to a mix of the agents you have installed.
+`/swarm-bridge:team auto` goes back to a mix of the agents you have installed.
 
 ## Workflow 1: fix a bug
 
 1. Describe the problem and what should be true afterwards:
 
    ```text
-   /swarm-solve Splitting 1000 cents between 3 people gives 333 each, so one cent disappears. The shares must add up to the full amount.
+   /swarm-bridge:solve Splitting 1000 cents between 3 people gives 333 each, so one cent disappears. The shares must add up to the full amount.
    ```
 
    The live view opens in a new terminal window, or a tmux split, and agy is free again at once. The keys below work in
-   that view. `/swarm-watch` opens it again if you close it.
+   that view. `/swarm-bridge:watch` opens it again if you close it.
 
 2. Add a detail while they talk. Agents read it on their next turn:
 
    ```text
-   /swarm-say The extra cents go to the first people in the list.
+   /swarm-bridge:say The extra cents go to the first people in the list.
    ```
 
 3. Read the plan when it arrives. It should use your detail.
@@ -79,14 +79,14 @@ order is lead, builder, reviewer, and the choice is saved for this repository:
 4. Ask for a change. A new plan comes back:
 
    ```text
-   /swarm-change Also raise a ValueError when people is zero or negative, and test it.
+   /swarm-bridge:change Also raise a ValueError when people is zero or negative, and test it.
    ```
 
-5. Build it: press `b` in the live view, or type `/swarm-approve`. The builder works in a separate worktree, your tests run, and another agent reviews the diff.
+5. Build it: press `b` in the live view, or type `/swarm-bridge:approve`. The builder works in a separate worktree, your tests run, and another agent reviews the diff.
 
-6. Check the result: press `d`, or type `/swarm-diff`. The review marks each thing you asked for as met or not met.
+6. Check the result: press `d`, or type `/swarm-bridge:diff`. The review marks each thing you asked for as met or not met.
 
-7. Keep it: press `a`, or type `/swarm-apply`. The change is now in your files but not committed, and the message includes the command to undo it.
+7. Keep it: press `a`, or type `/swarm-bridge:apply`. The change is now in your files but not committed, and the message includes the command to undo it.
 
 8. Look at it with `git diff`, then commit it yourself:
 
@@ -100,7 +100,7 @@ Without `--check`, the plugin looks for the usual test command of npm, Cargo, Go
 shows which one it will run. To choose it yourself, put the option before the problem:
 
 ```text
-/swarm-solve --check "python3 -m unittest discover -s tests" report() should end with a total line, like "Total: 12.50". An empty list gives "Total: 0.00".
+/swarm-bridge:solve --check "python3 -m unittest discover -s tests" report() should end with a total line, like "Total: 12.50". An empty list gives "Total: 0.00".
 ```
 
 Then build, check, apply and commit as in workflow 1.
@@ -108,16 +108,16 @@ Then build, check, apply and commit as in workflow 1.
 ## Workflow 3: get a second opinion
 
 ```text
-/swarm-solve --no-check Should amounts stay in cents as integers, or move to Decimal? Compare the options and recommend one.
+/swarm-bridge:solve --no-check Should amounts stay in cents as integers, or move to Decimal? Compare the options and recommend one.
 ```
 
-Read the plan and the discussion, then drop the run: press `x`, or type `/swarm-discard`.
+Read the plan and the discussion, then drop the run: press `x`, or type `/swarm-bridge:discard`.
 
 The answer arrives as a plan to build, even when you ask for no code. Nothing is built unless you approve it.
 
 ## Workflow 4: work on two problems at once
 
-Start a second `/swarm-solve` while the first one runs. The live view stays on the run you are looking at and lists the others; press a run's
+Start a second `/swarm-bridge:solve` while the first one runs. The live view stays on the run you are looking at and lists the others; press a run's
 number to switch to it.
 
 Apply and commit one result before you apply the other. If both changed the same lines, the second one is refused and your
@@ -133,7 +133,7 @@ Both show the same progress.
 ## Workflow 6: watch from a browser
 
 ```text
-/swarm-dashboard
+/swarm-bridge:dashboard
 ```
 
 The page shows every run in this repository, with the same choices. It is served on this machine only.
@@ -155,7 +155,7 @@ For the last one, name the check: `--check "terraform fmt -check -recursive && t
 
 ## Clean up
 
-Drop the runs you did not apply: press `x`, or type `/swarm-discard`. Then delete the practice project:
+Drop the runs you did not apply: press `x`, or type `/swarm-bridge:discard`. Then delete the practice project:
 
 ```sh
 rm -r ~/swarm-practice

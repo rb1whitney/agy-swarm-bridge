@@ -7,38 +7,38 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 EXPECTED_SKILLS = {
-    "swarm-solve",
-    "swarm-demo",
-    "swarm-approve",
-    "swarm-change",
-    "swarm-say",
-    "swarm-diff",
-    "swarm-apply",
-    "swarm-discard",
-    "swarm-cancel",
-    "swarm-status",
-    "swarm-board",
-    "swarm-team",
-    "swarm-doctor",
-    "swarm-capabilities",
-    "swarm-reply",
-    "swarm-dashboard",
-    "swarm-watch",
+    "solve",
+    "demo",
+    "approve",
+    "change",
+    "say",
+    "diff",
+    "apply",
+    "discard",
+    "cancel",
+    "status",
+    "board",
+    "team",
+    "doctor",
+    "capabilities",
+    "reply",
+    "dashboard",
+    "watch",
 }
 USER_ONLY_SKILLS = {
-    "swarm-solve",
-    "swarm-demo",
-    "swarm-approve",
-    "swarm-change",
-    "swarm-apply",
-    "swarm-discard",
-    "swarm-cancel",
+    "solve",
+    "demo",
+    "approve",
+    "change",
+    "apply",
+    "discard",
+    "cancel",
     # say posts as the user, whose words the agents treat as requirements; team changes who is paid to work.
-    "swarm-say",
-    "swarm-reply",
-    "swarm-team",
+    "say",
+    "reply",
+    "team",
     # the page can approve and apply, so opening it is the user's call
-    "swarm-dashboard",
+    "dashboard",
 }
 PLUGIN_KEYS = {
     "$schema",
@@ -127,15 +127,29 @@ class PackageTest(unittest.TestCase):
                     self.assertTrue(target.is_relative_to(REPO_ROOT), f"{name}: {ref} escapes repo")
                     self.assertTrue(target.is_file(), f"{name}: {ref} does not exist")
 
+    def test_documented_commands_are_the_ones_in_the_menu(self) -> None:
+        """agy lists a plugin's skills as /<plugin>:<skill>; a name without the prefix is not a command."""
+        short = re.compile(r"(?<![\w/.:-])/(" + "|".join(sorted(EXPECTED_SKILLS)) + r")\b")
+        full = re.compile(r"/swarm-bridge:([a-z-]+)(?![a-z{-])")
+        docs = [REPO_ROOT / "README.md", REPO_ROOT / "plugin.json", *REPO_ROOT.glob("docs/*.md"),
+                *REPO_ROOT.glob("skills/*/SKILL.md"), *REPO_ROOT.glob("hooks/*.py"), *REPO_ROOT.glob("core/*.py")]
+        for path in docs:
+            with self.subTest(file=str(path.relative_to(REPO_ROOT))):
+                text = path.read_text(encoding="utf-8")
+                self.assertEqual(short.findall(text), [])
+                self.assertLessEqual(set(full.findall(text)), EXPECTED_SKILLS)
+        listed = set(re.findall(r"^\| `/swarm-bridge:([a-z-]+)", docs[0].read_text(encoding="utf-8"), re.M))
+        self.assertEqual(listed, EXPECTED_SKILLS)
+
     def test_solve_change_say_use_stdin(self) -> None:
-        for name in ("swarm-solve", "swarm-change", "swarm-say"):
+        for name in ("solve", "change", "say"):
             with self.subTest(skill=name):
                 text = (REPO_ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
                 self.assertIn(" -", text)
                 self.assertIn("stdin", text.lower())
 
     def test_background_commands_wait_and_stop(self) -> None:
-        for name in ("swarm-solve", "swarm-demo", "swarm-approve", "swarm-change"):
+        for name in ("solve", "demo", "approve", "change"):
             with self.subTest(skill=name):
                 text = (REPO_ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
                 self.assertIn("--background --host agy", text)
