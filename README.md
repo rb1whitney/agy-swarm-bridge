@@ -12,6 +12,8 @@ a separate worktree, another reviews it, and nothing touches your checkout until
 
 Requires Python 3.11 or newer, `git`, and at least one of `agy`, `claude` or `pi` on `PATH`.
 
+It is tested on Linux with every change. macOS likely works too: it ran on a MacBook, and the tests run there weekly.
+
 ```sh
 git clone https://github.com/rb1whitney/agy-swarm-bridge
 agy plugin install ./agy-swarm-bridge
