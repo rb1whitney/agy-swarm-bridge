@@ -12,7 +12,7 @@ Start a solve in the background, open the live view, and stop.
    - If the user passed flags before the problem (`--team`, `--check`, `--no-check`, `--topic`, `--omnigent`), pass those flags before `-`.
    - If the user gave no problem text, ask what to solve and stop.
 2. Read the `topic=<name>` line from stdout.
-3. Run `python3 -B ../../core/swarm.py status <name>`. If it says `has questions for you`, run `python3 -B ../../core/swarm.py show <name>`, show the user the choice of who should work on it, tell them to reply with `/swarm-bridge:answer`, and stop. Never choose for the user.
+3. Run `python3 -B ../../core/swarm.py status <name>`. If it says `has questions for you`, run `python3 -B ../../core/swarm.py show <name>`, show the user that text word for word, without a recommendation of your own, tell them to reply with `/swarm-bridge:answer`, and stop. Never choose for the user.
 4. Run `python3 -B ../../core/swarm.py watch --window`. It opens the live view beside this session and returns at once. Do not wait for the agents: the view shows their progress and tells the user when they are needed.
 5. Tell the user, in one or two lines, that the agents are on it, that the live view shows the plan when it is ready, and that `b` there builds it. Then stop. Do not approve, build, or apply anything on your own.
 
