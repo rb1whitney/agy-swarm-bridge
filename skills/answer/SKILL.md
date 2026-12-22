@@ -1,6 +1,6 @@
 ---
 name: answer
-description: Answer what the swarm agents asked before they plan.
+description: Say who should work on a swarm solve, or answer what its agents asked.
 disable-model-invocation: true
 ---
 

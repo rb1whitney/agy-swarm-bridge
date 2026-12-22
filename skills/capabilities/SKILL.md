@@ -1,6 +1,6 @@
 ---
 name: capabilities
-description: List the models each installed agent (Claude Code, pi, Antigravity) offers, to pick a team or a model.
+description: List the models each installed agent (Claude Code, pi, Antigravity, Codex) offers, to pick a team or a model.
 ---
 
 # /swarm-bridge:capabilities

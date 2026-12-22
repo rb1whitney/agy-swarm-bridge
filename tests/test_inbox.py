@@ -179,7 +179,7 @@ class InboxHookTest(unittest.TestCase):
         shown = self.call_hook("pre-invocation", AGENT_COMM_TOPIC="t1", stdin=json.dumps(
             {"cwd": str(self.root), "artifactDirectoryPath": str(self.art), "invocationNum": 0}))
         self.assertEqual(shown.returncode, 0, shown.stderr)
-        self.assertIn("has questions for you", self.cards(shown)[0])
+        self.assertIn("waiting for your answer", self.cards(shown)[0])
         self.assertIn("`r` answer", self.cards(shown)[0])
 
     def test_without_an_artifact_folder_nothing_is_written_to_the_repository(self) -> None:

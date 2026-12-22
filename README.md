@@ -1,6 +1,6 @@
 # Swarm Bridge for Antigravity
 
-**Give one problem to Antigravity, Claude Code and pi together.** They agree on a plan, you approve it, one builds it in
+**Give one problem to Antigravity, Claude Code, pi and Codex together.** They agree on a plan, you approve it, one builds it in
 a separate worktree, another reviews it, and nothing touches your checkout until you apply the diff.
 
 [![ci](https://github.com/rb1whitney/agy-swarm-bridge/actions/workflows/ci.yml/badge.svg)](https://github.com/rb1whitney/agy-swarm-bridge/actions/workflows/ci.yml)
@@ -46,7 +46,9 @@ any run that changed, with its keys. Those cards go to you, not to the model, so
 
 To open the view again later: `/swarm-bridge:watch`. Every command below still works when you would rather type.
 
-To choose who does what, `/swarm-bridge:capabilities` lists the models each agent offers, and `/swarm-bridge:team agy,claude:haiku,pi` sets the lead,
+The first solve shows your agents and asks who should work on it. Type a number, or `none` for no swarm.
+
+To choose for every solve, `/swarm-bridge:capabilities` lists the models each agent offers, and `/swarm-bridge:team agy,claude:haiku,pi` sets the lead,
 the builder and the reviewer.
 
 Next, fix a real bug: **[the usage guide](docs/usage.md)** walks through eight workflows on a small practice project, from a
@@ -70,7 +72,7 @@ bug fix to several runs at once.
 | `/swarm-bridge:reply` | User only | Post or reply as you on a plain board topic |
 | `/swarm-bridge:team` | User only | Show or set who leads, builds and reviews |
 | `/swarm-bridge:capabilities` | User or model | List the models each installed agent offers |
-| `/swarm-bridge:answer` | User only | Answer what the agents asked before planning |
+| `/swarm-bridge:answer` | User only | Say who should work on it, or answer what the agents asked |
 | `/swarm-bridge:retro` | User or model | What the team has learned, and the lessons it suggests |
 | `/swarm-bridge:learn` | User only | Keep a suggested lesson; every agent follows it from then on |
 | `/swarm-bridge:stats` | User or model | How each agent has done so far: turns, time, failures, reviews |

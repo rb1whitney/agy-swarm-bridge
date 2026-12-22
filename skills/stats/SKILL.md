@@ -1,6 +1,6 @@
 ---
 name: stats
-description: Show how each agent (Claude Code, pi, Antigravity) has done in solves so far, with turns, time, failures and reviews.
+description: Show how each agent (Claude Code, pi, Antigravity, Codex) has done in solves so far, with turns, time, failures and reviews.
 ---
 
 # /swarm-bridge:stats

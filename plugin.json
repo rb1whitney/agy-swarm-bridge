@@ -3,7 +3,7 @@
   "name": "swarm-bridge",
   "displayName": "Swarm Bridge",
   "version": "0.1.0",
-  "description": "Have Antigravity, Claude Code and pi agree on a plan for one problem, build in a separate worktree, review the diff, and apply only when you say.",
+  "description": "Have Antigravity, Claude Code, pi and Codex agree on a plan for one problem, build in a separate worktree, review the diff, and apply only when you say.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "/swarm-bridge:demo",
