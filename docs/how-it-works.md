@@ -79,8 +79,8 @@ lead plans; with two names it also reviews.
 These are places to start, not advice: which agent is good at what changes with every model. With `none`, nobody is
 started and Antigravity then works on it itself. Any other answer is kept for all your repositories once
 the team has made a plan.
-`/swarm-bridge:team` changes it, and `/swarm-bridge:team auto` makes the next solve ask again. `demo` asks too, without
-`none`, and does not keep your answer. A solve started by a script does not ask: it uses up to three of the agents that
+`/swarm-bridge:team` changes it, and `/swarm-bridge:team auto` makes the next solve ask again. `demo` always asks,
+even with a saved team, does not offer `none`, and does not keep your answer. A solve started by a script does not ask: it uses up to three of the agents that
 are installed.
 
 For a small bug with a clear request, you probably do not need a team: in [our first comparison](https://github.com/rb1whitney/pi-swarm-bridge/tree/main/bench),
