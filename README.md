@@ -10,7 +10,7 @@ a separate worktree, another reviews it, and nothing touches your checkout until
 
 ## Install
 
-Requires Python 3.11 or newer, `git`, and at least one of `agy`, `claude` or `pi` on `PATH`.
+Requires Python 3.11 or newer, `git`, and at least one of `agy`, `claude`, `pi` or `codex` on `PATH`.
 
 It is tested on Linux with every change. macOS likely works too: it ran on a MacBook, and the tests run there weekly.
 
