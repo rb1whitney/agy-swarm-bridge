@@ -21,6 +21,10 @@ EXPECTED_SKILLS = {
     "team",
     "doctor",
     "capabilities",
+    "stats",
+    "retro",
+    "answer",
+    "learn",
     "reply",
     "dashboard",
     "watch",
@@ -37,6 +41,9 @@ USER_ONLY_SKILLS = {
     "say",
     "reply",
     "team",
+    "answer",
+    # a kept lesson is an instruction to every agent from then on
+    "learn",
     # the page can approve and apply, so opening it is the user's call
     "dashboard",
 }

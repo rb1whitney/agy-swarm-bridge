@@ -49,7 +49,7 @@ To open the view again later: `/swarm-bridge:watch`. Every command below still w
 To choose who does what, `/swarm-bridge:capabilities` lists the models each agent offers, and `/swarm-bridge:team agy,claude:haiku,pi` sets the lead,
 the builder and the reviewer.
 
-Next, fix a real bug: **[the usage guide](docs/usage.md)** walks through six workflows on a small practice project, from a
+Next, fix a real bug: **[the usage guide](docs/usage.md)** walks through eight workflows on a small practice project, from a
 bug fix to several runs at once.
 
 ## Commands
@@ -70,6 +70,10 @@ bug fix to several runs at once.
 | `/swarm-bridge:reply` | User only | Post or reply as you on a plain board topic |
 | `/swarm-bridge:team` | User only | Show or set who leads, builds and reviews |
 | `/swarm-bridge:capabilities` | User or model | List the models each installed agent offers |
+| `/swarm-bridge:answer` | User only | Answer what the agents asked before planning |
+| `/swarm-bridge:retro` | User or model | What the team has learned, and the lessons it suggests |
+| `/swarm-bridge:learn` | User only | Keep a suggested lesson; every agent follows it from then on |
+| `/swarm-bridge:stats` | User or model | How each agent has done so far: turns, time, failures, reviews |
 | `/swarm-bridge:doctor` | User or model | Check Python, agents, git repository, tests and board |
 | `/swarm-bridge:watch` | User or model | Open the live view beside agy: follow runs and act with one key |
 | `/swarm-bridge:dashboard` | User only | Open the same view in your browser, on this machine only |
