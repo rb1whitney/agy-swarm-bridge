@@ -171,6 +171,17 @@ class InboxHookTest(unittest.TestCase):
             {"cwd": str(self.root), "artifactDirectoryPath": str(self.art), "invocationNum": 0}))
         self.assertEqual(self.cards(again) if again.stdout.strip() != "{}" else [], [])
 
+    def test_questions_for_the_user_show_a_card(self) -> None:
+        self.fake_run("asking")
+        path = self.state / "swarm" / "solve" / "t9.json"
+        path.write_text(json.dumps({**json.loads(path.read_text()), "questions": ["Keep the old name?"],
+                                    "repo": str(self.root), "worktree": str(self.root)}))
+        shown = self.call_hook("pre-invocation", AGENT_COMM_TOPIC="t1", stdin=json.dumps(
+            {"cwd": str(self.root), "artifactDirectoryPath": str(self.art), "invocationNum": 0}))
+        self.assertEqual(shown.returncode, 0, shown.stderr)
+        self.assertIn("waiting for your answer", self.cards(shown)[0])
+        self.assertIn("`r` answer", self.cards(shown)[0])
+
     def test_without_an_artifact_folder_nothing_is_written_to_the_repository(self) -> None:
         self.fake_run()
         r = self.call_hook("pre-invocation", AGENT_COMM_TOPIC="t1",

@@ -167,7 +167,7 @@ def _cards(repo: str, art: str, ev: dict, event: str) -> list[str]:
         print(f"inbox.py: warning: cannot read runs, continuing without cards: {exc}", file=sys.stderr)
         return []
     live = {f"{i['topic']}:{i['phase']}:{int(i['is_running'])}": i for i in infos
-            if i["is_running"] or i["phase"] in ("planned", "done")}
+            if i["is_running"] or i["phase"] in ("asking", "planned", "done")}
     path = Path(art) / "scratch" / "swarm-cards.json"
     try:
         shown = set(json.loads(path.read_text(encoding="utf-8")))
