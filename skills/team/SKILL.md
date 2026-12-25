@@ -6,10 +6,10 @@ disable-model-invocation: true
 
 # /swarm-bridge:team
 
-Show or update the default swarm team.
+Show or update the saved swarm team, named presets, or `watch_window` preference.
 
 1. Run `python3 -B ../../core/swarm.py team --host agy` from the user's repository folder.
-   - If the user provided a team string (for example `claude,pi,agy` or `auto`), pass it as the argument.
+   - Forward any arguments the user provided (for example `agy,claude:sonnet,agy`, `auto`, `list`, `save <name> <spec>`, `use <name>`, `delete <name>`, `window on`, `window off`).
 2. Show the output to the user.
 
 `../../core/swarm.py` is relative to this skill's folder. Use its full path, because the command runs in the user's repository.
