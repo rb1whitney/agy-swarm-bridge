@@ -14,19 +14,25 @@ Engage or steer a swarm run interactively. The user never has to type follow-up 
 
 - Never run `approve`, `apply`, `discard`, `change`, or `solve` without an explicit `ask_question` click or direct user reply in the current turn.
 - Never paste user problem/change/answer text on the command line — always pipe via stdin (`-`).
+- Never tell the user to commit a folder just to make a solve start: it may be their home folder, with secrets in it.
 - Never overwrite the user's saved regular team when they specify a one-off team for a run.
 
 ## Flow A — User gave a problem statement
 
-1. Check saved team (`python3 -B ../../core/swarm.py team list`).
-2. Follow the uniform team-gate rule:
+1. Check the project before anything else. It is the folder after a leading `--in <folder>` if the user gave one, otherwise the current folder:
+   - Run `git -C <folder> rev-parse --show-toplevel` and `git -C <folder> rev-parse --verify HEAD`. Quote the folder.
+   - If either fails, agents cannot work there. Keep the problem text, say why in one line, and use `ask_question` to ask which project to use, offering repositories the user named. Check the answer the same way, then go on with the kept problem; never make the user type it again.
+   - Run every later command of this run from that project.
+   - If the user gave `--repo <folder>` or wants changes in several repositories, check each one and pass `--repo <folder>` for every one of them to `solve`, including the current project: with `--repo`, only the named ones are used.
+2. Check saved team (`python3 -B ../../core/swarm.py team list`).
+3. Follow the uniform team-gate rule:
    - **If a regular team is saved**: start immediately with that saved team (`python3 -B ../../core/swarm.py solve --background --host agy -`, piping the problem text to stdin) and name the team in one line.
    - **If no regular team is saved**: offer a 1-click choice via `ask_question`:
      - `(Recommended) Single agent — handle directly here (no swarm)`
      - `Team: agy leads & reviews, claude builds (agy,claude:sonnet,agy)`
      - `Team: agy only (agy,agy,agy)` (plus any saved presets; **Other** accepts a custom/natural-language team without overwriting saved config).
-3. If `dirty_base` is true in `status <name> --json`, surface a clear note that uncommitted checkout changes are not part of the run.
-4. Launch `python3 -B ../../core/swarm.py wait <name>` as a background task so you wake automatically when the plan or questions are ready. Tell the user in one line who is working and that you will surface the plan as soon as it lands.
+4. If `dirty_base` is true in `status <name> --json`, surface a clear note that uncommitted checkout changes are not part of the run.
+5. Launch `python3 -B ../../core/swarm.py wait <name>` as a background task so you wake automatically when the plan or questions are ready. Tell the user in one line who is working and that you will surface the plan as soon as it lands.
 
 ## Flow B — Bare `/swarm-bridge:swarm` (or waking from `wait`)
 
