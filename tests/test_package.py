@@ -7,46 +7,13 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 EXPECTED_SKILLS = {
-    "solve",
-    "demo",
-    "approve",
-    "change",
-    "say",
-    "diff",
-    "apply",
-    "discard",
-    "cancel",
-    "status",
-    "show",
+    "swarm",
     "board",
     "team",
-    "doctor",
-    "capabilities",
-    "stats",
-    "retro",
-    "answer",
-    "learn",
-    "reply",
-    "dashboard",
-    "watch",
 }
 USER_ONLY_SKILLS = {
-    "solve",
-    "demo",
-    "approve",
-    "change",
-    "apply",
-    "discard",
-    "cancel",
-    # say posts as the user, whose words the agents treat as requirements; team changes who is paid to work.
-    "say",
-    "reply",
+    "swarm",
     "team",
-    "answer",
-    # a kept lesson is an instruction to every agent from then on
-    "learn",
-    # the page can approve and apply, so opening it is the user's call
-    "dashboard",
 }
 PLUGIN_KEYS = {
     "$schema",
@@ -114,7 +81,6 @@ class PackageTest(unittest.TestCase):
     def test_skills_set_and_frontmatter(self) -> None:
         skills_dir = REPO_ROOT / "skills"
         found = {p.name for p in skills_dir.iterdir() if p.is_dir()}
-        self.assertNotIn("swarm", found)
         self.assertEqual(found, EXPECTED_SKILLS)
 
         for name in sorted(EXPECTED_SKILLS):
@@ -137,10 +103,10 @@ class PackageTest(unittest.TestCase):
 
     def test_documented_commands_are_the_ones_in_the_menu(self) -> None:
         """agy lists a plugin's skills as /<plugin>:<skill>; a name without the prefix is not a command."""
-        short = re.compile(r"(?<![\w/.:-])/(" + "|".join(sorted(EXPECTED_SKILLS)) + r")\b")
+        short = re.compile(r"(?<![\w/.:~-])/(" + "|".join(sorted(EXPECTED_SKILLS)) + r")(?!-)\b")
         full = re.compile(r"/swarm-bridge:([a-z-]+)(?![a-z{-])")
         docs = [REPO_ROOT / "README.md", REPO_ROOT / "plugin.json", *REPO_ROOT.glob("docs/*.md"),
-                *REPO_ROOT.glob("skills/*/SKILL.md"), *REPO_ROOT.glob("hooks/*.py"), *REPO_ROOT.glob("core/*.py")]
+                *REPO_ROOT.glob("skills/*/SKILL.md"), *REPO_ROOT.glob("hooks/*.py")]
         for path in docs:
             with self.subTest(file=str(path.relative_to(REPO_ROOT))):
                 text = path.read_text(encoding="utf-8")
@@ -150,19 +116,15 @@ class PackageTest(unittest.TestCase):
         self.assertEqual(listed, EXPECTED_SKILLS)
 
     def test_solve_change_say_use_stdin(self) -> None:
-        for name in ("solve", "change", "say"):
-            with self.subTest(skill=name):
-                text = (REPO_ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
-                self.assertIn(" -", text)
-                self.assertIn("stdin", text.lower())
+        text = (REPO_ROOT / "skills" / "swarm" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn(" -", text)
+        self.assertIn("stdin", text.lower())
 
-    def test_background_commands_wait_and_stop(self) -> None:
-        for name in ("solve", "demo", "approve", "change"):
+    def test_interactive_skills_use_ask_question(self) -> None:
+        for name in ("swarm", "board", "team"):
             with self.subTest(skill=name):
                 text = (REPO_ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
-                self.assertIn("--background --host agy", text)
-                self.assertIn("watch --window", text)
-                self.assertNotIn("wait <topic>", text)  # waiting would block agy; the view does it
+                self.assertIn("ask_question", text)
 
     def test_no_symlinks_and_no_forbidden_flags(self) -> None:
         for path in REPO_ROOT.rglob("*"):

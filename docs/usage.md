@@ -45,7 +45,7 @@ git init -b main && git add . && git commit -m "Expenses"
 Start `agy` in that folder. Check your setup:
 
 ```text
-/swarm-bridge:doctor
+/swarm-bridge:team doctor
 ```
 
 The agents use your own accounts, so each run costs what those agents cost. To keep practice cheap, pick small models. The
@@ -62,16 +62,16 @@ order is lead, builder, reviewer, and the choice is saved for all your repositor
 1. Describe the problem and what should be true afterwards:
 
    ```text
-   /swarm-bridge:solve Splitting 1000 cents between 3 people gives 333 each, so one cent disappears. The shares must add up to the full amount.
+   /swarm-bridge:swarm Splitting 1000 cents between 3 people gives 333 each, so one cent disappears. The shares must add up to the full amount.
    ```
 
    The live view opens in a new terminal window, or a tmux split, and agy is free again at once. The keys below work in
-   that view. `/swarm-bridge:watch` opens it again if you close it.
+   that view. `/swarm-bridge:board` opens it again if you close it.
 
 2. Add a detail while they talk. Agents read it on their next turn:
 
    ```text
-   /swarm-bridge:say The extra cents go to the first people in the list.
+   /swarm-bridge:swarm (Send remark: "The extra cents go to the first people in the list.")
    ```
 
 3. Read the plan when it arrives. It should use your detail.
@@ -79,14 +79,14 @@ order is lead, builder, reviewer, and the choice is saved for all your repositor
 4. Ask for a change. A new plan comes back:
 
    ```text
-   /swarm-bridge:change Also raise a ValueError when people is zero or negative, and test it.
+   /swarm-bridge:swarm (Change plan: "Also raise a ValueError when people is zero or negative, and test it.")
    ```
 
-5. Build it: press `b` in the live view, or type `/swarm-bridge:approve`. The builder works in a separate worktree, your tests run, and another agent reviews the diff.
+5. Build it: press `b` in the live view, or click **Build it** in `/swarm-bridge:swarm`. The builder works in a separate worktree, your tests run, and another agent reviews the diff.
 
-6. Check the result: press `d`, or type `/swarm-bridge:diff`. The review marks each thing you asked for as met or not met.
+6. Check the result: press `d`, or open `/swarm-bridge:board` -> **Diff**. The review marks each thing you asked for as met or not met.
 
-7. Keep it: press `a`, or type `/swarm-bridge:apply`. The change is now in your files but not committed, and the message includes the command to undo it.
+7. Keep it: press `a`, or click **Apply to checkout** in `/swarm-bridge:swarm`. The change is now in your files but not committed, and the message includes the command to undo it.
 
 8. Look at it with `git diff`, then commit it yourself:
 
@@ -100,7 +100,7 @@ Without `--check`, the plugin looks for the usual test command of npm, Cargo, Go
 shows which one it will run. To choose it yourself, put the option before the problem:
 
 ```text
-/swarm-bridge:solve --check "python3 -m unittest discover -s tests" report() should end with a total line, like "Total: 12.50". An empty list gives "Total: 0.00".
+/swarm-bridge:swarm --check "python3 -m unittest discover -s tests" report() should end with a total line, like "Total: 12.50". An empty list gives "Total: 0.00".
 ```
 
 Then build, check, apply and commit as in workflow 1.
@@ -108,16 +108,16 @@ Then build, check, apply and commit as in workflow 1.
 ## Workflow 3: get a second opinion
 
 ```text
-/swarm-bridge:solve --no-check Should amounts stay in cents as integers, or move to Decimal? Compare the options and recommend one.
+/swarm-bridge:swarm --no-check Should amounts stay in cents as integers, or move to Decimal? Compare the options and recommend one.
 ```
 
-Read the plan and the discussion, then drop the run: press `x`, or type `/swarm-bridge:discard`.
+Read the plan and the discussion, then drop the run: press `x`, or click **Drop it** in `/swarm-bridge:swarm`.
 
 The answer arrives as a plan to build, even when you ask for no code. Nothing is built unless you approve it.
 
 ## Workflow 4: work on two problems at once
 
-Start a second `/swarm-bridge:solve` while the first one runs. The live view stays on the run you are looking at and lists the others; press a run's
+Start a second `/swarm-bridge:swarm` while the first one runs. The live view stays on the run you are looking at and lists the others; press a run's
 number to switch to it.
 
 Apply and commit one result before you apply the other. If both changed the same lines, the second one is refused and your
@@ -133,7 +133,7 @@ Both show the same progress.
 ## Workflow 6: watch from a browser
 
 ```text
-/swarm-bridge:dashboard
+/swarm-bridge:board dashboard
 ```
 
 The page shows every run in this repository, with the same choices. It is served on this machine only.
@@ -144,13 +144,13 @@ With no team saved, a solve shows your agents and their models and asks who shou
 swarm, or who plans, builds and reviews:
 
 ```text
-/swarm-bridge:answer claude,codex
+/swarm-bridge:swarm (choose claude,codex)
 ```
 
 If your request leaves something open that only you can decide, the lead asks up to three questions instead of a plan:
 
 ```text
-/swarm-bridge:answer The first people in the list get the extra cent. Reject zero people with a clear error.
+/swarm-bridge:swarm (answer: "The first people in the list get the extra cent. Reject zero people with a clear error.")
 ```
 
 Answer every question, because the agents decide the ones you skip. "You decide" is an answer too. They ask once per run.
@@ -163,12 +163,12 @@ do not have to accept it:
 | You want to | Do this | What happens |
 | --- | --- | --- |
 | Skip it | Nothing | The agents never see it |
-| Keep it | `/swarm-bridge:learn`, or `l` in the live view | The agents it is for read it on every turn from then on |
-| Reword it | Keep it, then edit the file that `/swarm-bridge:retro` names | Your words count from the next turn |
+| Keep it | `/swarm-bridge:team` (Retro lessons), or `l` in the live view | The agents it is for read it on every turn from then on |
+| Reword it | Keep it, then edit the file that `/swarm-bridge:team` names | Your words count from the next turn |
 | Drop one you kept | Delete its line in that file | It is gone from the next turn |
 
 Keep a lesson if it would help in other work too. Skip it if it only fits this one change, or if it is wrong: agents follow
-a bad lesson as faithfully as a good one. `/swarm-bridge:stats` shows whether first builds go better with lessons.
+a bad lesson as faithfully as a good one. `/swarm-bridge:team` (stats) shows whether first builds go better with lessons.
 
 There is no setting that turns the retro off. It takes one short turn, only when a build was sent back.
 
@@ -189,7 +189,7 @@ For the last one, name the check: `--check "terraform fmt -check -recursive && t
 
 ## Clean up
 
-Drop the runs you did not apply: press `x`, or type `/swarm-bridge:discard`. Then delete the practice project:
+Drop the runs you did not apply: press `x`, or click **Drop it** in `/swarm-bridge:swarm`. Then delete the practice project:
 
 ```sh
 rm -r ~/swarm-practice
