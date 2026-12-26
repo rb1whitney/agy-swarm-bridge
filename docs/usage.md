@@ -130,13 +130,16 @@ files stay as they are. Drop it and ask again from your new commit.
 repository. With two of them installed, open both in the practice project, start a run in one and approve it in the other.
 Both show the same progress.
 
-## Workflow 6: watch from a browser
+## Workflow 6: inspect threads, diffs, and reply inline
 
 ```text
-/swarm-bridge:board dashboard
+/swarm-bridge:board
+/swarm-bridge:board 1
+/swarm-bridge:board 1 diff
+/swarm-bridge:board 1 say also check edge cases
 ```
 
-The page shows every run in this repository, with the same choices. It is served on this machine only.
+Everything renders inline in your active chat session without opening external windows.
 
 ## Workflow 7: answer before they plan
 

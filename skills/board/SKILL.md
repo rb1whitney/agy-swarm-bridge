@@ -1,14 +1,13 @@
 ---
 name: board
-description: Open the live interactive swarm board immediately (toggle tabs, switch threads, and steer with single keys).
+description: Render the swarm board, thread details, diffs, and inline replies directly in chat (zero external windows).
 ---
 
 # /swarm-bridge:board
 
-Open the live interactive board immediately. Ask zero questions.
+Render the swarm board purely inline in chat. Never open an external window or ask follow-up questions.
 
-`../../core/swarm.py` is relative to this skill's folder. Always use its full path, running commands from the user's repository folder.
+`../../core/render.py` is relative to this skill's folder. Always use its full path, running commands from the user's repository folder.
 
-1. If the user passed `web` or `dashboard` (or `dashboard --stop`), run `python3 -B ../../core/swarm.py dashboard --background --open` (or `--stop`) and show the URL/output in one line.
-2. Otherwise run `python3 -B ../../core/swarm.py watch --window --host agy` immediately. It opens the live keyboard-driven board beside this session and returns at once (`Tab` toggles Overview / Discussion / Diff, `1`–`9` switches threads, single keys act on the run, `q` closes it).
-3. Reply in one line confirming the board is open and stop. Never ask follow-up questions here.
+1. Run `python3 -B ../../core/render.py --board-cmd /swarm-bridge:board --swarm-cmd /swarm-bridge:swarm --team-cmd /swarm-bridge:team board <user args if any>`.
+2. Print the Markdown output verbatim and stop. Never open a separate terminal or browser, and never ask follow-up questions here.

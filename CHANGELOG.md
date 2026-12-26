@@ -5,6 +5,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+- Everything renders pure inline via `core/render.py`. The external `watch` terminal window and local web `dashboard`
+  have been removed.
+- `/swarm-bridge:board` renders an indexed Markdown board inline (default top 10, `all` for full history), supports
+  `/swarm-bridge:board <#|topic>`, `diff`, and `say <msg>`, and surfaces active runs across sub-repositories.
+- `/swarm-bridge:team` supports inline team composition with presets and plain-English inference against live
+  `capabilities`.
 - The first solve shows your agents and their models, offers a few ways to start and asks who should work on it, before
   any agent starts. It used to include every agent that was installed. `none` means no swarm. `stats` compares teams.
 - `demo` always asks who should work on it, and starts with teams led by the agent you are in, whatever team is saved.

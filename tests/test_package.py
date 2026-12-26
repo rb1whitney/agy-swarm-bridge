@@ -126,7 +126,9 @@ class PackageTest(unittest.TestCase):
                 text = (REPO_ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
                 self.assertIn("ask_question", text)
         board = (REPO_ROOT / "skills" / "board" / "SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("watch --window", board)
+        self.assertIn("render.py", board)
+        self.assertNotIn("watch --window", board)
+        self.assertNotIn("dashboard", board)
         self.assertNotIn("ask_question", board)
 
     def test_no_symlinks_and_no_forbidden_flags(self) -> None:
