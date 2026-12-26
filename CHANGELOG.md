@@ -5,6 +5,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+- `/swarm-bridge:swarm` outside a project keeps your request and asks which project to use. `--in <folder>` names it, and
+  `--repo <folder>`, once per repository, runs one solve across all of them.
 - Everything renders pure inline via `core/render.py`. The external `watch` terminal window and local web `dashboard`
   have been removed.
 - `/swarm-bridge:board` renders an indexed Markdown board inline (default top 10, `all` for full history), supports
