@@ -181,7 +181,7 @@ def _cards(repo: str, art: str, ev: dict, event: str) -> list[str]:
         path.write_text(json.dumps(sorted(recorded)), encoding="utf-8")
     except OSError as exc:
         print(f"inbox.py: warning: cannot record cards: {exc}", file=sys.stderr)
-    return [swarm.card(info, "/swarm-bridge:watch") for _, info in emitted]
+    return [swarm.card(info, "/swarm-bridge:board") for _, info in emitted]
 
 
 def _run(event: str) -> dict:
