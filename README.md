@@ -73,6 +73,7 @@ bug fix to several runs at once.
 | `/swarm-bridge:reply` | User only | Post or reply as you on a plain board topic |
 | `/swarm-bridge:team` | User only | Show or set who leads, builds and reviews |
 | `/swarm-bridge:capabilities` | User or model | List the models each installed agent offers |
+| `/swarm-bridge:show` | User or model | Show the current plan, questions, or finished result |
 | `/swarm-bridge:answer` | User only | Say who should work on it, or answer what the agents asked |
 | `/swarm-bridge:retro` | User or model | What the team has learned, and the lessons it suggests |
 | `/swarm-bridge:learn` | User only | Keep a suggested lesson; every agent follows it from then on |

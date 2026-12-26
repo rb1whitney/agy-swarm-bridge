@@ -173,13 +173,15 @@ def _cards(repo: str, art: str, ev: dict, event: str) -> list[str]:
         shown = set(json.loads(path.read_text(encoding="utf-8")))
     except (OSError, ValueError, TypeError):
         shown = set()
-    new = [info for key, info in live.items() if event == "session-start" or key not in shown]
+    new = [(key, info) for key, info in live.items() if event == "session-start" or key not in shown]
+    emitted = new[:3]
+    recorded = (shown & set(live)) | {key for key, _ in emitted}
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(sorted(live)), encoding="utf-8")
+        path.write_text(json.dumps(sorted(recorded)), encoding="utf-8")
     except OSError as exc:
         print(f"inbox.py: warning: cannot record cards: {exc}", file=sys.stderr)
-    return [swarm.card(info, "/swarm-bridge:watch") for info in new[:3]]
+    return [swarm.card(info, "/swarm-bridge:watch") for _, info in emitted]
 
 
 def _run(event: str) -> dict:
