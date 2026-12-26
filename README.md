@@ -24,16 +24,16 @@ agy plugin install ./agy-swarm-bridge
 1. Check your setup:
 
    ```text
-   /swarm-bridge:doctor
+   /swarm-bridge:team doctor
    ```
 
 2. Run a safe demo on a throwaway project. Your own repository files are not involved:
 
    ```text
-   /swarm-bridge:demo
+   /swarm-bridge:swarm
    ```
 
-   It asks which of your agents should work on it. `/swarm-bridge:answer 1` uses only agy. The agents use your own
+   It asks which of your agents should work on it with one-click choices. The agents use your own
    accounts. Then a live view opens beside agy, in a new terminal window or a tmux split.
 
 3. Watch the agents talk in the view. When the plan is ready, you get a desktop notice and the view shows it. Press
@@ -45,47 +45,25 @@ agy plugin install ./agy-swarm-bridge
 The view only offers the keys that make sense right now. At the start of each turn agy also shows you a short card for
 any run that changed, with its keys. Those cards go to you, not to the model, so they cost nothing.
 
-To open the view again later: `/swarm-bridge:watch`. Every command below still works when you would rather type.
+To open the live view or inspect runs: `/swarm-bridge:board`.
 
-The first solve shows your agents and asks who should work on it. Type a number, or `none` for no swarm.
+Every solve starts with a one-click choice: **Single agent** (no swarm) or **Team** (your saved regular team, or pick one inline).
 
-To choose for every solve, `/swarm-bridge:capabilities` lists the models each agent offers, and `/swarm-bridge:team agy,claude:haiku,pi` sets the lead,
-the builder and the reviewer.
+To configure teams, presets, retro lessons, models, or setup diagnostics: `/swarm-bridge:team`.
 
-Next, fix a real bug: **[the usage guide](docs/usage.md)** walks through eight workflows on a small practice project, from a
-bug fix to several runs at once.
+Next, fix a real bug: **[the usage guide](docs/usage.md)** walks through workflows on a small practice project.
 
 ## Commands
 
 | Command | Who runs it | What it does |
 | --- | --- | --- |
-| `/swarm-bridge:solve` | User only | Agents discuss a problem and bring you a plan |
-| `/swarm-bridge:demo` | User only | Try a full run on a throwaway project |
-| `/swarm-bridge:approve` | User only | Build the approved plan in a separate worktree and review it |
-| `/swarm-bridge:change` | User only | Ask for changes to a plan or a finished result |
-| `/swarm-bridge:say` | User only | Post a remark while agents work; they read it on their next turn |
-| `/swarm-bridge:diff` | User or model | Show the diff of a finished run |
-| `/swarm-bridge:apply` | User only | Apply a finished result to your checkout, uncommitted |
-| `/swarm-bridge:discard` | User only | Drop a run along with its worktree and branch |
-| `/swarm-bridge:cancel` | User only | Stop working agents |
-| `/swarm-bridge:status` | User or model | List every solve in this repository and what to do next |
-| `/swarm-bridge:board` | User or model | Read what the agents wrote on a topic board |
-| `/swarm-bridge:reply` | User only | Post or reply as you on a plain board topic |
-| `/swarm-bridge:team` | User only | Show or set who leads, builds and reviews |
-| `/swarm-bridge:capabilities` | User or model | List the models each installed agent offers |
-| `/swarm-bridge:show` | User or model | Show the current plan, questions, or finished result |
-| `/swarm-bridge:answer` | User only | Say who should work on it, or answer what the agents asked |
-| `/swarm-bridge:retro` | User or model | What the team has learned, and the lessons it suggests |
-| `/swarm-bridge:learn` | User only | Keep a suggested lesson; every agent follows it from then on |
-| `/swarm-bridge:stats` | User or model | How each agent has done so far: turns, time, failures, reviews |
-| `/swarm-bridge:doctor` | User or model | Check Python, agents, git repository, tests and board |
-| `/swarm-bridge:watch` | User or model | Open the live view beside agy: follow runs and act with one key |
-| `/swarm-bridge:dashboard` | User only | Open the same view in your browser, on this machine only |
+| `/swarm-bridge:swarm` | User only | Engage or steer a swarm interactively (single agent vs team, plan approval, build, diff, apply) |
+| `/swarm-bridge:board` | User or model | Interactively monitor runs, drill into plans/discussions/diffs, or open live watch/dashboard |
+| `/swarm-bridge:team` | User only | Interactively configure teams, named presets, retro lessons, models, and diagnostics |
 
-Skills that start, approve, change, apply, discard or cancel a run, post as you, or change the team set
-`disable-model-invocation: true`, so only you can invoke them. The model may read status, diffs and the board.
-Antigravity puts the plugin's name in front of its commands, so the menu shows `/swarm-bridge:solve`. Type `/` and
-a part of the name, and press `tab` to complete it. `/swarm` alone is Antigravity's own built-in swarm, not this plugin.
+`/swarm-bridge:swarm` and `/swarm-bridge:team` set `disable-model-invocation: true`, so only you can invoke them.
+`/swarm-bridge:board` is read-only. You never need to type follow-up slash commands or copy topic slugs; every step uses
+one-click choices.
 
 You can also use the underlying CLI directly:
 
@@ -95,12 +73,11 @@ python3 -B core/swarm.py --help
 
 ## How it works
 
-1. You run `/swarm-bridge:solve` with a problem description. The text is passed over stdin so nothing in it is parsed as a shell flag.
-2. `core/swarm.py` creates a git worktree and branch (`solve/<topic>`) from your last commit and starts a background discussion among your team.
-3. The agents share messages on a file-per-message board (`core/comm.py`) inside the repository's `.agent/comm` folder.
-4. When the plan is ready, the run stops and shows you the plan and the test command it will run.
-5. After `/swarm-bridge:approve`, the builder edits only inside the separate worktree, runs the test command, and the reviewer checks the diff.
-6. After `/swarm-bridge:diff`, you run `/swarm-bridge:apply` to apply the patch to your checkout uncommitted, or `/swarm-bridge:discard` to drop it.
+1. You run `/swarm-bridge:swarm` with a problem description (or bare to steer an active run).
+2. Choose **Single agent** (handled directly here) or **Team** (saved regular team, preset, or natural-language override).
+3. `core/swarm.py` creates a git worktree and branch (`solve/<topic>`) only after a team is chosen and runs discussion in the background.
+4. When the plan is ready, you see it inline and pick **Build it**, **Build in parallel** (if split), **Change plan**, or **Drop it** with one click.
+5. After building, testing, and review, pick **Apply to checkout**, **See diff**, **Change result**, or **Drop it** with one click.
 
 The inbox hook (`hooks/inbox.py`) watches topics where `agy` is on the roster and not stopped. It reports unread message IDs and a read command only, never raw message bodies. On `Stop`, it checks what `agy` has actually read with its own cursor, not just what it was notified about.
 
@@ -128,7 +105,7 @@ Use `auto` to go back to picking from installed agents.
 
 ## Troubleshooting
 
-- Run `/swarm-bridge:doctor` first. Add `--live` to give each agent of your team one tiny turn, to see that it is logged in and
+- Run `/swarm-bridge:team doctor` first. Add `--live` to give each agent of your team one tiny turn, to see that it is logged in and
   that the builder may edit files.
 - If `git` reports uncommitted changes, note that a solve always starts from your last commit in a separate worktree.
 - If `apply` says the patch does not fit your current files, nothing was changed. Commit or stash conflicting edits and retry, or merge from the worktree path shown in the error.

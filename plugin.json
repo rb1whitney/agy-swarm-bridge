@@ -6,9 +6,9 @@
   "description": "Have Antigravity, Claude Code, pi and Codex agree on a plan for one problem, build in a separate worktree, review the diff, and apply only when you say.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
-    "/swarm-bridge:demo",
-    "/swarm-bridge:doctor",
-    "/swarm-bridge:status"
+    "/swarm-bridge:swarm",
+    "/swarm-bridge:board",
+    "/swarm-bridge:team"
   ],
   "author": {
     "name": "rb1whitney",

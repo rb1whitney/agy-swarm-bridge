@@ -88,7 +88,7 @@ one agent alone was right as often, with far fewer turns. A team is for when the
 wrong is expensive.
 
 Which team is best is a question for your own record, not for us. Start small, and add an agent when the record shows it
-helps. `/swarm-bridge:stats` compares teams by how often the first build was right and you did not send it back. For a fair
+helps. `/swarm-bridge:team` (Diagnostics -> stats) compares teams by how often the first build was right and you did not send it back. For a fair
 comparison, give two teams the same problem.
 
 Two agents can still be one model: pi and Antigravity also run Claude models. When the builder and the reviewer share
@@ -102,7 +102,7 @@ record and asked what about the way of working let it happen, never which agent 
 - **For the team**, the lead, the builder or the reviewer: how they work. These go with the team into every repository.
 - **For the project**: a lasting fact about the code or what you want. These stay with that repository.
 
-Nothing is learned without you. `/swarm-bridge:learn` keeps the lesson, and doing nothing leaves it out; the
+Nothing is learned without you. `/swarm-bridge:team` (Retro lessons) keeps the lesson, and doing nothing leaves it out; the
 [usage guide](usage.md#workflow-8-learn-from-a-run-that-went-wrong) lists the choices. Kept lessons are given to the
 agents they are for on every turn. They are plain text files in `~/.config/agent-comm/lessons/`, at most 20 each, and
 yours to edit. They are not in the repository, so a project you clone cannot bring its own. A run without trouble has no
@@ -111,7 +111,7 @@ retro and costs nothing extra.
 ## The record
 
 Every turn is noted with the agent, its model, the job, the seconds it took and whether it worked. Every review is noted
-with its verdict and the test result. `/swarm-bridge:stats` adds them up for all repositories on this machine. It stays on this
+with its verdict and the test result. `/swarm-bridge:team` (Diagnostics -> stats) adds them up for all repositories on this machine. It stays on this
 machine, and it cannot tell what a turn cost, because the agents do not say. An agent that has done few runs has no record
 worth comparing yet, and the output says that too.
 
