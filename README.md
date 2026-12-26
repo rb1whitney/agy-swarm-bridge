@@ -6,8 +6,6 @@ a separate worktree, another reviews it, and nothing touches your checkout until
 [![ci](https://github.com/rb1whitney/agy-swarm-bridge/actions/workflows/ci.yml/badge.svg)](https://github.com/rb1whitney/agy-swarm-bridge/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
-![The live view beside agy: a finished run, each requirement marked met, and the keys to apply, change or drop it](assets/live-view.png)
-
 ## Install
 
 Requires Python 3.11 or newer, `git`, and at least one of `agy`, `claude`, `pi` or `codex` on `PATH`.
@@ -58,7 +56,7 @@ Next, fix a real bug: **[the usage guide](docs/usage.md)** walks through workflo
 | Command | Who runs it | What it does |
 | --- | --- | --- |
 | `/swarm-bridge:swarm` | User only | Engage or steer a swarm interactively (single agent vs team, plan approval, build, diff, apply) |
-| `/swarm-bridge:board` | User or model | Interactively monitor runs, drill into plans/discussions/diffs, or open live watch/dashboard |
+| `/swarm-bridge:board` | User or model | Render runs, thread details, diffs, and inline replies directly in chat (`[<#\|topic>] [diff\|say <msg>\|all]`) |
 | `/swarm-bridge:team` | User only | Interactively configure teams, named presets, retro lessons, models, and diagnostics |
 
 `/swarm-bridge:swarm` and `/swarm-bridge:team` set `disable-model-invocation: true`, so only you can invoke them.

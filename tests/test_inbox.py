@@ -112,34 +112,11 @@ class InboxHookTest(unittest.TestCase):
         self.assertEqual(r_bad_event.returncode, 0, r_bad_event.stderr)
         self.assertEqual(json.loads(r_bad_event.stdout), {})
 
-    def fake_dashboard(self) -> None:
-        """A dashboard info file as `swarm.py dashboard` leaves it, owned by a live process (this one)."""
-        code = (
-            "import json,os,sys; sys.path.insert(0, sys.argv[1]); import dashboard, env;"
-            "p = dashboard.info_path(env.board_root(sys.argv[2]));"
-            "p.write_text(json.dumps({'pid': os.getppid(), 'url': 'http://127.0.0.1:7420/#token=KEY-SHOULD-NOT-LEAK'}))"
-        )
-        env = {**os.environ, "AGENT_COMM_ROOT": str(self.root), "AGENT_COMM_STATE": str(self.state)}
-        subprocess.run([sys.executable, "-B", "-c", code, str(REPO_ROOT / "core"), str(self.root)], env=env, check=True)
-
-    def test_dashboard_is_named_without_its_key(self) -> None:
-        self.fake_dashboard()
-        r = self.call_hook("session-start", AGENT_COMM_TOPIC="t1")
-        self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("http://127.0.0.1:7420/", r.stdout)
-        self.assertNotIn("KEY-SHOULD-NOT-LEAK", r.stdout)
-        self.post(to="agy")
-        r = self.call_hook("pre-invocation", AGENT_COMM_TOPIC="t1")
-        message = json.loads(r.stdout)["injectSteps"][0]["systemMessage"]["systemMessage"]
-        self.assertIn("http://127.0.0.1:7420/", message)
-        self.assertNotIn("KEY-SHOULD-NOT-LEAK", message)
-
     def test_plans_go_to_the_topic_docs_folder(self) -> None:
         self.post(to="agy")
         r = self.call_hook("pre-invocation", AGENT_COMM_TOPIC="t1")
         message = json.loads(r.stdout)["injectSteps"][0]["systemMessage"]["systemMessage"]
         self.assertIn(str(self.root / "t1" / "docs"), message)
-        self.assertNotIn("dashboard", message)  # none is running
 
     def fake_run(self, phase: str = "planned") -> None:
         """A run's state file as swarm.py keeps it, on this test's board."""
@@ -164,7 +141,7 @@ class InboxHookTest(unittest.TestCase):
         card = self.cards(first)
         self.assertEqual(len(card), 1)
         self.assertIn("**Swarm: plan ready**: fix the discount", card[0])
-        self.assertIn("`b` build it", card[0])
+        self.assertIn("/swarm-bridge:board t9", card[0])
         model_text = [s["systemMessage"]["systemMessage"] for s in json.loads(first.stdout)["injectSteps"]]
         self.assertEqual(model_text, [""])  # the model is told nothing
         again = self.call_hook("pre-invocation", AGENT_COMM_TOPIC="t1", stdin=json.dumps(
@@ -180,7 +157,7 @@ class InboxHookTest(unittest.TestCase):
             {"cwd": str(self.root), "artifactDirectoryPath": str(self.art), "invocationNum": 0}))
         self.assertEqual(shown.returncode, 0, shown.stderr)
         self.assertIn("waiting for your answer", self.cards(shown)[0])
-        self.assertIn("`r` answer", self.cards(shown)[0])
+        self.assertIn("/swarm-bridge:board t9", self.cards(shown)[0])
 
     def test_without_an_artifact_folder_nothing_is_written_to_the_repository(self) -> None:
         self.fake_run()
@@ -194,6 +171,16 @@ class InboxHookTest(unittest.TestCase):
         mid = self.call_hook("pre-invocation", AGENT_COMM_TOPIC="t1", stdin=json.dumps(
             {"cwd": str(self.root), "artifactDirectoryPath": str(self.art), "invocationNum": 3}))
         self.assertEqual(json.loads(mid.stdout), {})
+
+    def test_board_command_does_not_terminate_silently(self) -> None:
+        # agy 1.6.4 drops systemMessage.metadata.user_markdown when terminationBehavior=="terminate";
+        # inbox.py must never terminate /swarm-bridge:board so the skill renders the board inline.
+        self.fake_run()
+        r = self.call_hook("pre-invocation", AGENT_COMM_TOPIC="t1", stdin=json.dumps({
+            "cwd": str(self.root), "artifactDirectoryPath": str(self.art), "invocationNum": 0,
+            "lastUserInput": "/swarm-bridge:board",
+        }))
+        self.assertNotEqual(json.loads(r.stdout).get("terminationBehavior"), "terminate")
 
     def test_no_dashboard_and_nothing_unread_says_nothing(self) -> None:
         r = self.call_hook("session-start", AGENT_COMM_TOPIC="t1")

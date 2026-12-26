@@ -1,27 +1,33 @@
 ---
 name: team
-description: Interactively configure swarm teams, named presets, retro lessons, model capabilities, and setup diagnostics.
+description: Compose and configure swarm teams inline with natural-language inference, presets, retro lessons, and diagnostics.
 disable-model-invocation: true
 ---
 
 # /swarm-bridge:team
 
-Interactive configuration and learning hub for swarm teams, presets, retro lessons, and diagnostics. Always preserve existing presets and settings when modifying one setting.
+Pure-inline team composition and learning hub. Always preserve existing presets and settings when modifying one setting.
 
-`../../core/swarm.py` is relative to this skill's folder. Always use its full path, running commands from the user's repository folder.
+`../../core/swarm.py` and `../../core/render.py` are relative to this skill's folder. Always use their full paths, running commands from the user's repository folder.
 
-## Fast Path (if arguments given)
+## Fast Path (if direct subcommand given)
 
-- If the user passed direct arguments (e.g. `agy,claude:sonnet,agy`, `list`, `save <name> <spec>`, `use <name>`, `delete <name>`, `auto`, `window on|off`), run `python3 -B ../../core/swarm.py team --host agy <args>` and show the output.
-- If the user passed `retro`, `capabilities`, `doctor`, or `stats`, run that matching `core/swarm.py` subcommand and show the output.
+- If the user passed a direct subcommand (`list`, `save <name> <spec>`, `use <name>`, `delete <name>`, `auto`, or an explicit comma-separated spec like `agy,claude:sonnet,agy`), run `python3 -B ../../core/swarm.py team --host agy <args>` and show the output inline.
+- If the user passed `retro`, `learn`, `capabilities`, `doctor`, or `stats`, run that matching `core/swarm.py` subcommand and show the output inline.
 
-## Interactive Drill-Down Flow (bare `/swarm-bridge:team`)
+## Interactive Compose Flow (bare `/swarm-bridge:team`, `compose`, or natural-language description)
 
-1. Run `python3 -B ../../core/swarm.py team list` and `python3 -B ../../core/swarm.py retro --host agy`.
-2. Show a concise 2–3 line summary of the current regular team, saved presets, `watch_window` state, and any pending retro lessons.
-3. Present **Level 1** via `ask_question`:
-   - `Switch regular team` -> **Level 2** (`ask_question`): saved presets, `agy,claude:sonnet,agy`, `agy,agy,agy`, `Clear regular team (ask every run)`, or custom/natural-language team in **Other**. Apply via `team <spec>` (or `team auto`), preserving all presets.
-   - `Manage presets` -> **Level 2** (`ask_question`): `Save new preset` (ask for short name + team spec -> `team save <name> <spec>`), `Delete a preset` (pick from existing presets -> `team delete <name>`), `List presets`.
-   - `Retro lessons` -> show kept lessons and any suggested lessons from recent runs; offer **Level 2** (`ask_question`): `Keep suggested lesson` (`learn <topic>`), `Add custom lesson` (ask for lesson text -> `learn <topic> <text>`), or `Back`.
-   - `Diagnostics & models` -> **Level 2** (`ask_question`): `List available models (capabilities)`, `Check setup (doctor)`, `Live agent test (doctor --live)`, `Agent track record (stats)`, `Toggle auto-open watch window (window on|off)`.
-4. Preserve all untouched settings in `~/.config/agent-comm/swarm.json`.
+1. Run `python3 -B ../../core/render.py --team-cmd /swarm-bridge:team team` and `python3 -B ../../core/swarm.py capabilities` (plus `retro --host agy` if helpful).
+2. Show the concise inline summary of the current saved team, saved presets, and available installed agents/models.
+3. If the user already described what they want in plain English (e.g. "opus lead, fast builder, agy reviewer" or "just solo agy"), skip straight to step 4. Otherwise present inline options via `ask_question`:
+   - Saved presets (if any)
+   - `Pair: agy leads & reviews, claude:sonnet builds (agy,claude:sonnet,agy)`
+   - `Solo: agy only (agy,agy,agy)`
+   - `Clear regular team (ask on every run)`
+   - `Manage presets or retro lessons`
+   - Remind the user they can pick **Other** to describe any custom team in plain English (roles, speed, models, or agents).
+4. **Infer & save**: When the user describes a team in natural language:
+   - Map their intent to a valid `lead,builder,reviewer` spec using only installed agents/models from `capabilities`.
+   - State the inferred spec in one line (e.g. `Inferred team: claude:opus (lead) -> claude:haiku (build) -> agy (review)`).
+   - Save via `python3 -B ../../core/swarm.py team --host agy <inferred_spec>`, preserving all existing presets.
+5. If the user chose `Manage presets or retro lessons`, offer a single follow-up `ask_question` for `Save preset`, `Delete preset`, `Keep suggested retro lesson`, or `Run setup diagnostics (doctor)`.
