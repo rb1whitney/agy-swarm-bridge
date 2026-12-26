@@ -120,6 +120,13 @@ class PackageTest(unittest.TestCase):
         self.assertIn(" -", text)
         self.assertIn("stdin", text.lower())
 
+    def test_swarm_checks_the_project_before_the_team(self) -> None:
+        text = (REPO_ROOT / "skills" / "swarm" / "SKILL.md").read_text(encoding="utf-8")
+        flow = text[text.index("## Flow A"):text.index("## Flow B")]
+        self.assertLess(flow.index("rev-parse --verify HEAD"), flow.index("team list"))
+        for needed in ("--in <folder>", "--repo <folder>", "Keep the problem text"):
+            self.assertIn(needed, flow)
+
     def test_interactive_skills_use_ask_question(self) -> None:
         for name in ("swarm", "team"):
             with self.subTest(skill=name):

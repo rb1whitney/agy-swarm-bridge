@@ -63,6 +63,10 @@ Next, fix a real bug: **[the usage guide](docs/usage.md)** walks through workflo
 `/swarm-bridge:board` is read-only. You never need to type follow-up slash commands or copy topic slugs; every step uses
 one-click choices.
 
+Started outside a project? agy keeps your request and asks which project to use. To name it yourself, put
+`--in <folder>` before the problem. For one solve across several repositories, put `--repo <folder>` before it, once for
+each.
+
 You can also use the underlying CLI directly:
 
 ```sh
