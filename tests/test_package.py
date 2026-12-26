@@ -121,10 +121,13 @@ class PackageTest(unittest.TestCase):
         self.assertIn("stdin", text.lower())
 
     def test_interactive_skills_use_ask_question(self) -> None:
-        for name in ("swarm", "board", "team"):
+        for name in ("swarm", "team"):
             with self.subTest(skill=name):
                 text = (REPO_ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
                 self.assertIn("ask_question", text)
+        board = (REPO_ROOT / "skills" / "board" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("watch --window", board)
+        self.assertNotIn("ask_question", board)
 
     def test_no_symlinks_and_no_forbidden_flags(self) -> None:
         for path in REPO_ROOT.rglob("*"):
