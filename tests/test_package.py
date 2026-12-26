@@ -17,6 +17,7 @@ EXPECTED_SKILLS = {
     "discard",
     "cancel",
     "status",
+    "show",
     "board",
     "team",
     "doctor",
