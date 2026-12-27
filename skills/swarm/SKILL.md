@@ -26,7 +26,7 @@ Engage or steer a swarm run interactively. The user never has to type follow-up 
    - If the user gave `--repo <folder>` or wants changes in several repositories, check each one and pass `--repo <folder>` for every one of them to `solve`, including the current project: with `--repo`, only the named ones are used.
 2. Check saved team (`python3 -B ../../core/swarm.py team list`).
 3. Follow the uniform team-gate rule:
-   - **If a regular team is saved**: start immediately with that saved team (`python3 -B ../../core/swarm.py solve --background --host agy -`, piping the problem text to stdin) and name the team in one line.
+   - **If a regular team is saved**: start immediately with that saved team (`python3 -B ../../core/swarm.py solve --background --host agy -`, piping the problem text to stdin; add `--sign-proof` if the user asks for HMAC-signed proof ledgers, which requires `board.key`) and name the team in one line.
    - **If no regular team is saved**: offer a 1-click choice via `ask_question`:
      - `(Recommended) Single agent — handle directly here (no swarm)`
      - `Team: agy leads & reviews, claude builds (agy,claude:sonnet,agy)`
@@ -49,6 +49,7 @@ Engage or steer a swarm run interactively. The user never has to type follow-up 
    - **`done`**: Run `show <topic>` to display the summary, then `ask_question`:
      - `Apply to checkout` -> `apply <topic>` (show undo command; never commit or push)
      - `See diff` -> run `diff <topic>`, display it, then re-present the `done` menu
+     - `See proof` -> run `proof <topic>` (verifies hash-chained ledger and prints causal proof table + `Root: <sha256>`; pass `--require-sig` / `--expect-root <sha256>` when requested), then re-present the `done` menu
      - `Change result` -> ask what to change, pipe to `change <topic> --background --host agy -` + background `wait <topic>`
      - `Drop it` -> confirm with `ask_question` (`Confirm drop of "<title>"` / `Cancel`) before running `discard <topic>`
    - **`discussing` / `revising` / `building` (running)**: Show current step, then `ask_question`: `Wait for completion` | `Send remark` (pipe to `say <topic> -`) | `Cancel run` (`cancel <topic>`).
