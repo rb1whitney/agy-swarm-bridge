@@ -71,7 +71,10 @@ You can also use the underlying CLI directly:
 
 ```sh
 python3 -B core/swarm.py --help
+python3 -B core/swarm.py proof <topic> [--verify-only|--json|--require-sig|--expect-root <sha256>]
 ```
+
+Every solve records an in-flight SHA-256 hash-chained proof ledger (`<topic>.proof.jsonl`, unsigned by default; pass `--sign-proof` on `solve` to attach topic-bound HMAC signatures using `AGENT_COMM_KEY_FILE`).
 
 ## How it works
 
