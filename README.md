@@ -56,8 +56,8 @@ Next, fix a real bug: **[the usage guide](docs/usage.md)** walks through workflo
 | Command | Who runs it | What it does |
 | --- | --- | --- |
 | `/swarm-bridge:swarm` | User only | Engage or steer a swarm interactively (single agent vs team, plan approval, build, diff, apply) |
-| `/swarm-bridge:board` | User or model | Render runs, thread details, diffs, and inline replies directly in chat (`[<#\|topic>] [diff\|say <msg>\|all]`) |
-| `/swarm-bridge:team` | User only | Interactively configure teams, named presets, retro lessons, models, and diagnostics |
+| `/swarm-bridge:board` | User or model | Render runs, thread details, diffs, reports, and inline replies directly in chat (`[<#\|topic>] [diff\|report\|say <msg>\|all]`) |
+| `/swarm-bridge:team` | User only | Interactively configure teams, named presets, retro lessons (`learn <topic> [words]`, `dismiss <topic>`), models, and diagnostics |
 
 `/swarm-bridge:swarm` and `/swarm-bridge:team` set `disable-model-invocation: true`, so only you can invoke them.
 `/swarm-bridge:board` is read-only. You never need to type follow-up slash commands or copy topic slugs; every step uses
@@ -71,6 +71,7 @@ You can also use the underlying CLI directly:
 
 ```sh
 python3 -B core/swarm.py --help
+python3 -B core/swarm.py report <topic>
 python3 -B core/swarm.py proof <topic> [--verify-only|--json|--require-sig|--expect-root <sha256>]
 ```
 

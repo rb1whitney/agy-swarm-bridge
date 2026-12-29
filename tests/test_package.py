@@ -119,6 +119,14 @@ class PackageTest(unittest.TestCase):
         text = (REPO_ROOT / "skills" / "swarm" / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn(" -", text)
         self.assertIn("stdin", text.lower())
+        self.assertIn("lesson", text.lower())
+        self.assertIn("learn <topic> -", text)
+        self.assertNotIn("learn <topic> <words>", text)
+
+        team_text = (REPO_ROOT / "skills" / "team" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("learn <topic> -", team_text)
+        self.assertIn("stdin", team_text.lower())
+        self.assertNotIn("learn <topic> <words>", team_text)
 
     def test_swarm_checks_the_project_before_the_team(self) -> None:
         text = (REPO_ROOT / "skills" / "swarm" / "SKILL.md").read_text(encoding="utf-8")
@@ -137,6 +145,34 @@ class PackageTest(unittest.TestCase):
         self.assertNotIn("watch --window", board)
         self.assertNotIn("dashboard", board)
         self.assertNotIn("ask_question", board)
+
+    def test_report_and_lesson_flows_in_skills_and_docs(self) -> None:
+        swarm_md = (REPO_ROOT / "skills" / "swarm" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("See report", swarm_md)
+        self.assertIn("learn", swarm_md)
+        self.assertIn("dismiss", swarm_md)
+        for choice in ("Keep", "Edit", "Dismiss"):
+            self.assertIn(choice, swarm_md)
+
+        board_md = (REPO_ROOT / "skills" / "board" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("report", board_md)
+
+        team_md = (REPO_ROOT / "skills" / "team" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("learn <topic>", team_md)
+        self.assertIn("dismiss <topic>", team_md)
+        self.assertIn("user", team_md.lower())
+
+        for doc in (
+            REPO_ROOT / "README.md",
+            REPO_ROOT / "docs" / "how-it-works.md",
+            REPO_ROOT / "docs" / "usage.md",
+            REPO_ROOT / "CHANGELOG.md",
+        ):
+            with self.subTest(doc=str(doc.relative_to(REPO_ROOT))):
+                text = doc.read_text(encoding="utf-8")
+                self.assertIn("dismiss", text)
+                if doc.name != "usage.md":
+                    self.assertIn("report", text)
 
     def test_no_symlinks_and_no_forbidden_flags(self) -> None:
         for path in REPO_ROOT.rglob("*"):
