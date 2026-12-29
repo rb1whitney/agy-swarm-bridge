@@ -5,6 +5,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+- `/swarm-bridge:board <topic> report` (and **See report** in `/swarm-bridge:swarm`) prints and saves one page about a
+  run: what was disputed, sent back, proven, and left open. It is made of quotes and recorded facts, and starts no agent.
+- A suggested lesson now says what went wrong, is announced with the result, and stays on the board until you keep, edit,
+  or dismiss it (`/swarm-bridge:team learn <topic> [words]`, `/swarm-bridge:team dismiss <topic>`, or **Keep** / **Edit**
+  / **Dismiss** in `/swarm-bridge:swarm`).
 - `/swarm-bridge:swarm` outside a project keeps your request and asks which project to use. `--in <folder>` names it, and
   `--repo <folder>`, once per repository, runs one solve across all of them.
 - Everything renders pure inline via `core/render.py`. The external `watch` terminal window and local web `dashboard`
