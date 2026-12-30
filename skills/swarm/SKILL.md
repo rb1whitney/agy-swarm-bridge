@@ -12,8 +12,8 @@ Engage or steer a swarm run interactively. The user never has to type follow-up 
 
 ## Guardrails
 
-- Never run `approve`, `apply`, `discard`, `change`, or `solve` without an explicit `ask_question` click or direct user reply in the current turn.
-- Never paste user problem/change/answer text on the command line — always pipe via stdin (`-`).
+- Never run `approve`, `apply`, `discard`, `change`, `solve`, `learn`, or `dismiss` without an explicit `ask_question` click or direct user reply in the current turn. Learning and dismissing lessons are the user's decision only.
+- Never paste user problem/change/answer/lesson text on the command line — always pipe via stdin (`-`).
 - Never tell the user to commit a folder just to make a solve start: it may be their home folder, with secrets in it.
 - Never overwrite the user's saved regular team when they specify a one-off team for a run.
 
@@ -49,8 +49,13 @@ Engage or steer a swarm run interactively. The user never has to type follow-up 
    - **`done`**: Run `show <topic>` to display the summary, then `ask_question`:
      - `Apply to checkout` -> `apply <topic>` (show undo command; never commit or push)
      - `See diff` -> run `diff <topic>`, display it, then re-present the `done` menu
+     - `See report` -> run `report <topic>` (prints one page of quotes, disputes, ledger evidence, and gaps, and saves `<topic>.report.md`), display it, then re-present the `done` menu
      - `See proof` -> run `proof <topic>` (verifies hash-chained ledger and prints causal proof table + `Root: <sha256>`; pass `--require-sig` / `--expect-root <sha256>` when requested), then re-present the `done` menu
      - `Change result` -> ask what to change, pipe to `change <topic> --background --host agy -` + background `wait <topic>`
      - `Drop it` -> confirm with `ask_question` (`Confirm drop of "<title>"` / `Cancel`) before running `discard <topic>`
+     - **Suggested lesson (when `actions` includes `learn`, including after `apply`)**: Show what went wrong and the suggested lesson from `show <topic>` / `learn.note`, then ask via `ask_question`:
+       - `Keep` -> `learn <topic>`
+       - `Edit` -> ask for replacement words, then pipe them to `learn <topic> -` via stdin
+       - `Dismiss` -> `dismiss <topic>`
    - **`discussing` / `revising` / `building` (running)**: Show current step, then `ask_question`: `Wait for completion` | `Send remark` (pipe to `say <topic> -`) | `Cancel run` (`cancel <topic>`).
    - **`failed` / `cancelled`**: Show why it stopped, then `ask_question`: `Build again` (if `plan_id` exists) | `Drop it` (confirm with `ask_question` before running `discard <topic>`).
