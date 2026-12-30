@@ -5,6 +5,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+- `/swarm-bridge:board` is read-only (`render.py --read-only`); posting replies on a run or plain topic now runs through
+  user-only `/swarm-bridge:swarm` over standard input as `human`. `/swarm-bridge:swarm` also forwards `--check` and
+  `--no-check`, continues `demo` straight into team selection, and asks explicitly before `apply --anyway`.
+- A result names the binary files that the reviewer could not read. `apply` stops at links that lead out of the repository,
+  records the hash of what it applied, and takes back earlier repositories when a later one fails.
+- A reply from the board is posted in your name, so that agents treat it as your words.
+- `--omnigent` uses its session for building only; reading turns are direct, read-only commands.
+- Looking for the test command starts nothing from the project folder.
+- The README is shorter. The proof ledger has its own page. `core/README.md` has a tour of the code,
+  and long functions say what they do and why. The guide no longer describes the live view and its keys, which are gone.
+- `/swarm-bridge:board <topic> report` (and **See report** in `/swarm-bridge:swarm`) prints and saves one page about a
+  run: what was disputed, sent back, proven, and left open. It is made of quotes and recorded facts, and starts no agent.
+- A suggested lesson now says what went wrong, is announced with the result, and stays on the board until you keep, edit,
+  or dismiss it (`/swarm-bridge:team learn <topic> [words]`, `/swarm-bridge:team dismiss <topic>`, or **Keep** / **Edit**
+  / **Dismiss** in `/swarm-bridge:swarm`).
 - `/swarm-bridge:swarm` outside a project keeps your request and asks which project to use. `--in <folder>` names it, and
   `--repo <folder>`, once per repository, runs one solve across all of them.
 - Everything renders pure inline via `core/render.py`. The external `watch` terminal window and local web `dashboard`
