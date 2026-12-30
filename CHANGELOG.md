@@ -5,6 +5,9 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+- The reviewer gets everything you posted after the request in numbered parts and rules on each. The result and the report
+  name the parts it did not rule on.
+- With several repositories, the links to `node_modules` and `.venv` that a run makes are no longer part of its result.
 - `/swarm-bridge:board` is read-only (`render.py --read-only`); posting replies on a run or plain topic now runs through
   user-only `/swarm-bridge:swarm` over standard input as `human`. `/swarm-bridge:swarm` also forwards `--check` and
   `--no-check`, continues `demo` straight into team selection, and asks explicitly before `apply --anyway`.
