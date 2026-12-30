@@ -187,6 +187,9 @@ attempt checks (`pre_check_diff_sha256` captured before checks run, in-memory `l
 
 ```sh
 python3 -B core/swarm.py proof <topic> [--verify-only|--json|--require-sig|--expect-root <sha256>]
+# Solo (non-swarm) runs:
+python3 -B core/proof.py append <ledger.proof.jsonl> --phase check --actor solo --cmd "pytest" --exit 0
+python3 -B core/proof.py explain <ledger.proof.jsonl> [--require-sig --expect-root <sha256> --json]
 ```
 
 Paste the rendered proof table and `Root: <sha256>` hash into pull requests, and pin `--expect-root <sha256>` to detect
