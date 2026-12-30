@@ -112,7 +112,7 @@ retro and costs nothing extra.
 
 `/swarm-bridge:board <topic> report` prints one page about a run and saves it as Markdown beside the run's record,
 outside your repository. No agent writes it, so it costs nothing: each line is a fact from the record or the
-[ledger](../README.md#proof-ledger), or a quote with the number of its post.
+[ledger](proof-ledger.md), or a quote with the number of its post.
 
 - **Worth a look** comes first: what a green result can hide, such as work applied over a failed review.
 - **Goal**, **What you said** and **Disputed before the build** are quotes from the board.
@@ -129,8 +129,6 @@ Every turn is noted with the agent, its model, the job, the seconds it took and 
 with its verdict and the test result. `/swarm-bridge:team` (Diagnostics -> stats) adds them up for all repositories on this machine. It stays on this
 machine, and it cannot tell what a turn cost, because the agents do not say. An agent that has done few runs has no record
 worth comparing yet, and the output says that too.
-
-## The live view
 
 ## Inline board renderer
 

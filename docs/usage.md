@@ -65,8 +65,8 @@ order is lead, builder, reviewer, and the choice is saved for all your repositor
    /swarm-bridge:swarm Splitting 1000 cents between 3 people gives 333 each, so one cent disappears. The shares must add up to the full amount.
    ```
 
-   The live view opens in a new terminal window, or a tmux split, and agy is free again at once. The keys below work in
-   that view. `/swarm-bridge:board` opens it again if you close it.
+   The agents work in the background, and agy is free again at once. The plan appears in the chat when it is ready.
+   `/swarm-bridge:board` shows the discussion so far.
 
 2. Add a detail while they talk. Agents read it on their next turn:
 
@@ -82,11 +82,11 @@ order is lead, builder, reviewer, and the choice is saved for all your repositor
    /swarm-bridge:swarm (Change plan: "Also raise a ValueError when people is zero or negative, and test it.")
    ```
 
-5. Build it: press `b` in the live view, or click **Build it** in `/swarm-bridge:swarm`. The builder works in a separate worktree, your tests run, and another agent reviews the diff.
+5. Build it: click **Build it** in `/swarm-bridge:swarm`. The builder works in a separate worktree, your tests run, and another agent reviews the diff.
 
-6. Check the result: press `d`, or open `/swarm-bridge:board` -> **Diff**. The review marks each thing you asked for as met or not met.
+6. Check the result: click **See diff** in `/swarm-bridge:swarm`. The review marks each thing you asked for as met or not met.
 
-7. Keep it: press `a`, or click **Apply to checkout** in `/swarm-bridge:swarm`. The change is now in your files but not committed, and the message includes the command to undo it.
+7. Keep it: click **Apply to checkout** in `/swarm-bridge:swarm`. The change is now in your files but not committed, and the message includes the command to undo it.
 
 8. Look at it with `git diff`, then commit it yourself:
 
@@ -111,14 +111,14 @@ Then build, check, apply and commit as in workflow 1.
 /swarm-bridge:swarm --no-check Should amounts stay in cents as integers, or move to Decimal? Compare the options and recommend one.
 ```
 
-Read the plan and the discussion, then drop the run: press `x`, or click **Drop it** in `/swarm-bridge:swarm`.
+Read the plan and the discussion, then drop the run: click **Drop it** in `/swarm-bridge:swarm`.
 
 The answer arrives as a plan to build, even when you ask for no code. Nothing is built unless you approve it.
 
 ## Workflow 4: work on two problems at once
 
-Start a second `/swarm-bridge:swarm` while the first one runs. The live view stays on the run you are looking at and lists the others; press a run's
-number to switch to it.
+Start a second `/swarm-bridge:swarm` while the first one runs. `/swarm-bridge:board` lists
+both, and `/swarm-bridge:swarm` asks which one you mean.
 
 Apply and commit one result before you apply the other. If both changed the same lines, the second one is refused and your
 files stay as they are. Drop it and ask again from your new commit.
@@ -192,7 +192,7 @@ For the last one, name the check: `--check "terraform fmt -check -recursive && t
 
 ## Clean up
 
-Drop the runs you did not apply: press `x`, or click **Drop it** in `/swarm-bridge:swarm`. Then delete the practice project:
+Drop the runs you did not apply: click **Drop it** in `/swarm-bridge:swarm`. Then delete the practice project:
 
 ```sh
 rm -r ~/swarm-practice

@@ -5,6 +5,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+- The README is shorter. The proof ledger has its own page. `core/README.md` has a tour of the code,
+  and long functions say what they do and why. The guide no longer describes the live view and its keys, which are gone.
 - `/swarm-bridge:board <topic> report` (and **See report** in `/swarm-bridge:swarm`) prints and saves one page about a
   run: what was disputed, sent back, proven, and left open. It is made of quotes and recorded facts, and starts no agent.
 - A suggested lesson now says what went wrong, is announced with the result, and stays on the board until you keep, edit,

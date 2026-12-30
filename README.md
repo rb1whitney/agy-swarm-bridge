@@ -6,6 +6,11 @@ a separate worktree, another reviews it, and nothing touches your checkout until
 [![ci](https://github.com/rb1whitney/agy-swarm-bridge/actions/workflows/ci.yml/badge.svg)](https://github.com/rb1whitney/agy-swarm-bridge/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
+## Why
+
+One model has blind spots. Three that look at the same code from different vendors catch more, and a plan you approve
+before any code is written costs less than a diff you throw away. Your files stay as they are until you say otherwise.
+
 ## Install
 
 Requires Python 3.11 or newer, `git`, and at least one of `agy`, `claude`, `pi` or `codex` on `PATH`.
@@ -31,19 +36,13 @@ agy plugin install ./agy-swarm-bridge
    /swarm-bridge:swarm
    ```
 
-   It asks which of your agents should work on it with one-click choices. The agents use your own
-   accounts. Then a live view opens beside agy, in a new terminal window or a tmux split.
+   Pick **Try a safe demo**, then who should work on it. The agents use your own accounts.
 
-3. Watch the agents talk in the view. When the plan is ready, you get a desktop notice and the view shows it. Press
-   `b` to build it, `c` to ask for a change, or `x` to drop it.
+3. After about a minute the plan appears in the chat. Click **Build it**, **Change plan** or **Drop it**.
 
-4. When the result is ready, press `d` for the diff and `a` to apply it. `tab` switches between the overview, the
-   discussion and the diff, and `q` closes the view.
+4. When the result is ready, click **See diff** to look at it and **Apply to checkout** to keep it.
 
-The view only offers the keys that make sense right now. At the start of each turn agy also shows you a short card for
-any run that changed, with its keys. Those cards go to you, not to the model, so they cost nothing.
-
-To open the live view or inspect runs: `/swarm-bridge:board`.
+Everything happens in the chat, with no other window. `/swarm-bridge:board` shows what the agents said to each other.
 
 Every solve starts with a one-click choice: **Single agent** (no swarm) or **Team** (your saved regular team, or pick one inline).
 
@@ -60,7 +59,7 @@ Next, fix a real bug: **[the usage guide](docs/usage.md)** walks through workflo
 | `/swarm-bridge:team` | User only | Interactively configure teams, named presets, retro lessons (`learn <topic> [words]`, `dismiss <topic>`), models, and diagnostics |
 
 `/swarm-bridge:swarm` and `/swarm-bridge:team` set `disable-model-invocation: true`, so only you can invoke them.
-`/swarm-bridge:board` is read-only. You never need to type follow-up slash commands or copy topic slugs; every step uses
+`/swarm-bridge:board` only reads, except for `say`, which posts your message. You never need to type follow-up slash commands or copy topic slugs; every step uses
 one-click choices.
 
 Started outside a project? agy keeps your request and asks which project to use. To name it yourself, put
@@ -75,7 +74,7 @@ python3 -B core/swarm.py report <topic>
 python3 -B core/swarm.py proof <topic> [--verify-only|--json|--require-sig|--expect-root <sha256>]
 ```
 
-Every solve records an in-flight SHA-256 hash-chained proof ledger (`<topic>.proof.jsonl`, unsigned by default; pass `--sign-proof` on `solve` to attach topic-bound HMAC signatures using `AGENT_COMM_KEY_FILE`).
+Every solve keeps a [proof ledger](docs/proof-ledger.md).
 
 ## How it works
 
@@ -144,7 +143,7 @@ Optional cleanup:
 ## Security
 
 Agents run as you, with your logins, in a worktree next to your repository. Your checkout changes only when you apply,
-and applying never commits. The problem you type reaches the agents over standard input, never inside a shell command.
+and applying never commits. The problem you type is passed as data, never inside a shell command.
 In agy's auto mode the plugin's scripts run without a permission prompt, which is why the commands that act are
 user-only. [SECURITY.md](SECURITY.md) says what is and is not protected.
 
@@ -177,25 +176,8 @@ agy plugin validate --strict .
 
 ## Proof ledger
 
-Every solve records an in-flight, append-only SHA-256 hash-chained proof ledger (`<topic>.proof.jsonl`, mode `0600`,
-`O_NOFOLLOW`, `flock`-locked) outside the agent-writable worktree. It binds `start`, `plan`, `approve`, baseline and
-attempt checks (`pre_check_diff_sha256` captured before checks run, in-memory `log_sha256`), `review` requirements,
-`done`, and `apply` so gaps stay visible instead of being hidden behind post-hoc prose.
-
-- **Default (unsigned):** zero key setup; detects edits, deletions, and reordering.
-- **Opt-in signing (`--sign-proof`):** attaches topic-bound HMAC-SHA256 signatures using `AGENT_COMM_KEY_FILE`.
-- **Inspect or verify:**
-
-```sh
-python3 -B core/swarm.py proof <topic> [--verify-only|--json|--require-sig|--expect-root <sha256>]
-# Solo (non-swarm) runs:
-python3 -B core/proof.py append <ledger.proof.jsonl> --phase check --actor solo --cmd "pytest" --exit 0
-python3 -B core/proof.py explain <ledger.proof.jsonl> [--require-sig --expect-root <sha256> --json]
-```
-
-Paste the rendered proof table and `Root: <sha256>` hash into pull requests, and pin `--expect-root <sha256>` to detect
-tail truncation later. Local HMAC signing proves writer possession of `board.key` only; CI re-execution from the PR head
-SHA remains the authoritative merge gate.
+Every run records what was observed, such as each test run and its exit code, in a file that shows later edits.
+[docs/proof-ledger.md](docs/proof-ledger.md) says how to read it and what it does not prove.
 
 ## Credit
 
