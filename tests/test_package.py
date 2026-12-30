@@ -174,6 +174,28 @@ class PackageTest(unittest.TestCase):
                 if doc.name != "usage.md":
                     self.assertIn("report", text)
 
+    def test_board_is_read_only_and_swarm_handles_say_flags_demo_and_links(self) -> None:
+        board_md = (REPO_ROOT / "skills" / "board" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("render.py --read-only", board_md)
+        cmd_tail = board_md[board_md.index("render.py --read-only"):]
+        self.assertLess(cmd_tail.index("--read-only"), cmd_tail.index(" board "))
+        self.assertNotIn("say <msg>", board_md)
+        self.assertNotIn("inline replies", board_md.lower())
+
+        swarm_md = (REPO_ROOT / "skills" / "swarm" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("board <topic> say -", swarm_md)
+        self.assertIn("--check", swarm_md)
+        self.assertIn("--no-check", swarm_md)
+        self.assertIn("--anyway", swarm_md)
+        self.assertIn("links", swarm_md.lower())
+
+        readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertNotIn("say <msg>", readme)
+        self.assertNotIn("except for `say`", readme)
+
+        usage = (REPO_ROOT / "docs" / "usage.md").read_text(encoding="utf-8")
+        self.assertNotIn("/swarm-bridge:board 1 say", usage)
+
     def test_no_symlinks_and_no_forbidden_flags(self) -> None:
         for path in REPO_ROOT.rglob("*"):
             if ".git" in path.parts:

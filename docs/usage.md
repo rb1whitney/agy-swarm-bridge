@@ -130,16 +130,16 @@ files stay as they are. Drop it and ask again from your new commit.
 repository. With two of them installed, open both in the practice project, start a run in one and approve it in the other.
 Both show the same progress.
 
-## Workflow 6: inspect threads, diffs, and reply inline
+## Workflow 6: inspect threads, diffs, and reports inline
 
 ```text
 /swarm-bridge:board
 /swarm-bridge:board 1
 /swarm-bridge:board 1 diff
-/swarm-bridge:board 1 say also check edge cases
+/swarm-bridge:board 1 report
 ```
 
-Everything renders inline in your active chat session without opening external windows.
+Everything renders inline in your active chat session without opening external windows. `/swarm-bridge:board` is read-only; to post a message on a run or plain topic as `human`, use `/swarm-bridge:swarm`.
 
 ## Workflow 7: answer before they plan
 

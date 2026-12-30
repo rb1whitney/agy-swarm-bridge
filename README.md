@@ -55,11 +55,11 @@ Next, fix a real bug: **[the usage guide](docs/usage.md)** walks through workflo
 | Command | Who runs it | What it does |
 | --- | --- | --- |
 | `/swarm-bridge:swarm` | User only | Engage or steer a swarm interactively (single agent vs team, plan approval, build, diff, apply) |
-| `/swarm-bridge:board` | User or model | Render runs, thread details, diffs, reports, and inline replies directly in chat (`[<#\|topic>] [diff\|report\|say <msg>\|all]`) |
+| `/swarm-bridge:board` | User or model | Render runs, thread details, diffs, and reports directly in chat (`[<#\|topic>] [diff\|report\|all]`) |
 | `/swarm-bridge:team` | User only | Interactively configure teams, named presets, retro lessons (`learn <topic> [words]`, `dismiss <topic>`), models, and diagnostics |
 
 `/swarm-bridge:swarm` and `/swarm-bridge:team` set `disable-model-invocation: true`, so only you can invoke them.
-`/swarm-bridge:board` only reads, except for `say`, which posts your message. You never need to type follow-up slash commands or copy topic slugs; every step uses
+`/swarm-bridge:board` is read-only (`render.py --read-only`); posting replies to a run or plain topic happens through `/swarm-bridge:swarm`. You never need to type follow-up slash commands or copy topic slugs; every step uses
 one-click choices.
 
 Started outside a project? agy keeps your request and asks which project to use. To name it yourself, put

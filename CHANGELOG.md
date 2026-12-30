@@ -5,6 +5,9 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+- `/swarm-bridge:board` is read-only (`render.py --read-only`); posting replies on a run or plain topic now runs through
+  user-only `/swarm-bridge:swarm` over standard input as `human`. `/swarm-bridge:swarm` also forwards `--check` and
+  `--no-check`, continues `demo` straight into team selection, and asks explicitly before `apply --anyway`.
 - A result names the binary files that the reviewer could not read. `apply` stops at links that lead out of the repository,
   records the hash of what it applied, and takes back earlier repositories when a later one fails.
 - A reply from the board is posted in your name, so that agents treat it as your words.

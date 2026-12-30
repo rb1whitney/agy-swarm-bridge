@@ -131,9 +131,10 @@ worth comparing yet, and the output says that too.
 
 ## Inline board renderer
 
-`python3 -B core/render.py` formats the board list, indexed thread details, diffs, inline replies, and team summaries as
+`python3 -B core/render.py` formats the board list, indexed thread details, diffs, reports, and team summaries as
 clean Markdown directly inside your active terminal session. Antigravity, Claude Code, and pi all call the same
-renderer, so all three harnesses show the same view with zero external windows or side panes.
+renderer, so all three harnesses show the same view with zero external windows or side panes. `/swarm-bridge:board`
+passes `--read-only`, while posting replies happens through user-only `/swarm-bridge:swarm`.
 
 Each run reports what is possible now, such as `approve` or `apply`, and why something is not possible yet. Every
 harness draws that same action list from `core/swarm.py`, so they cannot drift apart.
