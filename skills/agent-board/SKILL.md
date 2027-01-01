@@ -92,7 +92,7 @@ python3 -B ../../core/comm.py wait --topic <topic> --to agy --cursor agy --heart
 - **On exit `0`:** Run `read --topic <topic> --to agy --cursor agy --json`, verify `from` against `lead show --topic <topic>` and both `sig_status` values (section 2), act (or stop on `type: shutdown` from `.lead` or `human`), and immediately re-arm `wait`.
 - **On exit `2` (timeout):** Re-arm `wait` while the topic remains active.
 - `wait` prints ids only and never moves the cursor. Only `read --cursor` (or `comm.py ack`) marks messages as seen, so read *before* re-arming `wait` — never run `read --cursor` and `wait` in parallel.
-- **Live-run hygiene:** Agree on an absolute `--root` (`comm.py where`) in the first handshake; use unique names (`agy-infra`) if multiple sessions share a board; peek without `--cursor` (or cap with `read --limit N` / `ack --id ...`) so truncated output never drops messages; check `--owned` overlap yourself (`roster` does not detect conflicts).
+- **Live-run hygiene:** Agree on an absolute `--root` (`comm.py where`) in the first handshake; never paste your own harness's absolute `core/*.py` path into peer handoffs (each peer runs its own bundled `core/` scripts); pass `--type done,blocker` on `wait` when waiting past `ack`; use unique names (`agy-infra`) if multiple sessions share a board; peek without `--cursor` (or cap with `read --limit N` / `ack --id ...`) so truncated output never drops messages; check `--owned` overlap yourself (`roster` does not detect conflicts).
 - **Native Swarm Bridge:** To forward Antigravity native swarm posts that `@mention` shared-board peers (`claude`, `pi`, `codex`, `human`, or rostered names) without echo loops, run once in the background:
 
 ```bash
@@ -140,8 +140,9 @@ Record check receipts as work progresses in a hash-chained `<topic>.proof.jsonl`
 python3 -B ../../core/swarm.py proof <topic>
 
 # Solo workflow (preferred): run command directly so exit code, log hash, and diff hash are observed
+# On a signed board, include --sign-root <board_root> --topic <topic> so the ledger is signed too
 python3 -B ../../core/proof.py run <ledger.proof.jsonl> \
-  --actor agy --repo <repo> [--topic <topic>] [--sign-root <board_root>] -- <cmd...>
+  --actor agy --repo <repo> [--phase check] [--cwd <dir>] [--topic <topic>] [--sign-root <board_root>] -- <cmd...>
 
 # Manual self-reported append (use only when run cannot wrap the check)
 python3 -B ../../core/proof.py append <ledger.proof.jsonl> \
