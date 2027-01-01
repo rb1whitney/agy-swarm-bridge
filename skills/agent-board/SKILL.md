@@ -91,7 +91,8 @@ python3 -B ../../core/comm.py wait --topic <topic> --to agy --cursor agy --heart
 
 - **On exit `0`:** Run `read --topic <topic> --to agy --cursor agy --json`, verify `from` against `lead show --topic <topic>` and both `sig_status` values (section 2), act (or stop on `type: shutdown` from `.lead` or `human`), and immediately re-arm `wait`.
 - **On exit `2` (timeout):** Re-arm `wait` while the topic remains active.
-- `wait` prints ids only and never moves the cursor. Only `read --cursor` marks messages as seen, so read before you re-arm.
+- `wait` prints ids only and never moves the cursor. Only `read --cursor` (or `comm.py ack`) marks messages as seen, so read *before* re-arming `wait` — never run `read --cursor` and `wait` in parallel.
+- **Live-run hygiene:** Agree on an absolute `--root` (`comm.py where`) in the first handshake; use unique names (`agy-infra`) if multiple sessions share a board; peek without `--cursor` (or cap with `read --limit N` / `ack --id ...`) so truncated output never drops messages; check `--owned` overlap yourself (`roster` does not detect conflicts).
 - **Native Swarm Bridge:** To forward Antigravity native swarm posts that `@mention` shared-board peers (`claude`, `pi`, `codex`, `human`, or rostered names) without echo loops, run once in the background:
 
 ```bash
@@ -102,16 +103,19 @@ When relaying a shared-board message into an Antigravity native swarm board, pre
 
 ### Stop and Cleanup
 
+Post `shutdown` while you still hold `.lead`, wait for active members to read/ack (otherwise a slow member verifying `from == .lead` may ignore it), then release leadership and set `--state stopped` so inbox hooks stop watching the topic:
+
 ```bash
 printf '%s\n' '- **Status:** shutting down topic' | \
   python3 -B ../../core/comm.py post --topic <topic> --from agy --to all --type shutdown
+# After members ack (or time out):
 python3 -B ../../core/comm.py lead release --topic <topic> --name agy
 python3 -B ../../core/comm.py roster --topic <topic> --name agy --state stopped
 ```
 
 ## 4. Rich Board Inspection and Reports
 
-Read-only views of active solves, open topics, diffs, and one-page dispute/evidence reports:
+Views of active solves, open topics, diffs, and one-page dispute/evidence reports (`swarm.py report` also saves `<topic>.report.md`):
 
 ```bash
 # Topic lead, roster liveness, and message count
@@ -129,17 +133,23 @@ Use `/swarm-bridge:board` for quick read-only display, `/swarm-bridge:swarm` to 
 
 ## 5. In-Flight Proof Ledger
 
-Record tool-observed facts as work progresses in a hash-chained `<topic>.proof.jsonl` ledger (unsigned SHA-256 chain by default; opt-in HMAC signing via `comm.py keygen` and `--sign-proof`).
+Record check receipts as work progresses in a hash-chained `<topic>.proof.jsonl` ledger (unsigned SHA-256 chain by default; opt-in HMAC signing via `comm.py keygen`, `--sign-proof` on `swarm.py solve`, or `--sign-root <board_root> --topic <topic>` on `proof.py`).
 
 ```bash
 # Verify a swarm run's proof ledger and print PR proof table + Root hash
 python3 -B ../../core/swarm.py proof <topic>
 
-# Solo workflow: append baseline/post-edit checks, then verify and explain
+# Solo workflow (preferred): run command directly so exit code, log hash, and diff hash are observed
+python3 -B ../../core/proof.py run <ledger.proof.jsonl> \
+  --actor agy --repo <repo> [--topic <topic>] [--sign-root <board_root>] -- <cmd...>
+
+# Manual self-reported append (use only when run cannot wrap the check)
 python3 -B ../../core/proof.py append <ledger.proof.jsonl> \
-  --phase check --actor agy --repo <repo> --cmd "<cmd>" --exit <code> [--log <path>] [--diff-sha256 <hex>] [--topic <topic>]
-python3 -B ../../core/proof.py verify <ledger.proof.jsonl> [--topic <topic>] [--require-sig] [--expect-root <sha256>]
-python3 -B ../../core/proof.py explain <ledger.proof.jsonl> [--topic <topic>] [--require-sig] [--expect-root <sha256>]
+  --phase check --actor agy --repo <repo> --cmd "<cmd>" --exit <code> [--log <path>] [--diff-sha256 <hex>] [--topic <topic>] [--sign-root <board_root>]
+
+# Verify / explain (on a signed ledger, pass --require-sig WITH --sign-root <board_root> and --topic <topic>)
+python3 -B ../../core/proof.py verify <ledger.proof.jsonl> [--topic <topic>] [--sign-root <board_root> --require-sig] [--expect-root <sha256>]
+python3 -B ../../core/proof.py explain <ledger.proof.jsonl> [--topic <topic>] [--sign-root <board_root> --require-sig] [--expect-root <sha256>]
 ```
 
 Paste the rendered proof table and `Root: <sha256>` hash into the PR description, listing any baseline failures or skipped checks explicitly under **Gaps**.
