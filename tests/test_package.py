@@ -2,6 +2,8 @@
 
 import json
 import re
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -30,8 +32,41 @@ PLUGIN_KEYS = {
     "license",
     "keywords",
 }
-FORBIDDEN_FLAGS = ("--no-verify", "--yes", "--auto-approve", "--dangerously-")
-SCRIPT_REF_RE = re.compile(r"(\.\./[^\s`'\"]+\.py)")
+# Written so that the pattern does not match its own source, and this file is scanned like any other.
+BYPASS_RE = re.compile(
+    r"(?<![\w-])--?(?:no-verify|no-gpg-sign|yes|auto-approve|yolo|(?:allow-)?dangerously-[a-z-]+)\b|bypass[P]ermissions"
+)
+SCRIPT_RE = re.compile(r"\.\./[^\s`'\"{}]+\.py")
+INDEX_RE = re.compile(r"^\|([^\s:|]+):\{([^}]*)\}", re.M)
+INDEXED = (
+    "hooks", "core", "skills/swarm", "skills/board", "skills/team",
+    "skills/agent-board", "tests", "docs", ".github/workflows",
+)
+
+
+def repo_files(root: Path) -> list[Path]:
+    """What git tracks or would track. Ignored files, such as a local board, are not part of the plugin."""
+    out = subprocess.run(["git", "-C", str(root), "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+                         capture_output=True, text=True, check=True).stdout
+    paths = (root / name for name in sorted(set(out.split("\0"))) if name)
+    return [p for p in paths if p.is_symlink() or p.is_file()]
+
+
+def scan_problems(root: Path) -> list[str]:
+    """Symlinks, and text that offers to skip an approval, in any file of the repository."""
+    found = []
+    for path in repo_files(root):
+        name = path.relative_to(root).as_posix()
+        if path.is_symlink():
+            found.append(f"{name}: symlink")
+        elif m := BYPASS_RE.search(path.read_text(encoding="utf-8", errors="replace")):
+            found.append(f"{name}: {m.group()}")
+    return found
+
+
+def indexed(text: str) -> dict[str, set[str]]:
+    """The guide's index: each folder with the files listed for it."""
+    return {folder: set(names.split(",")) for folder, names in INDEX_RE.findall(text)}
 
 
 def parse_frontmatter(text: str) -> dict[str, str]:
@@ -97,7 +132,7 @@ class PackageTest(unittest.TestCase):
                 else:
                     self.assertNotEqual(meta.get("disable-model-invocation"), "true")
 
-                for ref in SCRIPT_REF_RE.findall(text):
+                for ref in SCRIPT_RE.findall(text):
                     target = (skill_file.parent / ref).resolve()
                     self.assertTrue(target.is_relative_to(REPO_ROOT), f"{name}: {ref} escapes repo")
                     self.assertTrue(target.is_file(), f"{name}: {ref} does not exist")
@@ -210,20 +245,51 @@ class PackageTest(unittest.TestCase):
             "bridge-native",
             "untrusted input",
             "AGENT_COMM_ROOT",
+            "sig_status",
+            "`valid`",
+            "`nokey`",
+            "`unsigned`",
+            "`invalid`",
+            "board.key",
         ):
             self.assertIn(required, text)
+        self.assertRegex(text, r"`lead show`[^\n]*exits `0`")
+
+    def test_guide_index_matches_the_files(self) -> None:
+        self.assertFalse((REPO_ROOT / "AGENTS.md").exists())
+        guide = (REPO_ROOT / "docs" / "agents.md").read_text(encoding="utf-8")
+        for part in ("retrieval-led reasoning", "[Skills Index]", "[Repo Index]", "agy plugin validate --strict ."):
+            self.assertIn(part, guide)
+        listed = indexed(guide)
+        for folder in INDEXED:
+            with self.subTest(folder=folder):
+                there = {p.name for p in repo_files(REPO_ROOT) if p.parent == REPO_ROOT / folder}
+                self.assertEqual(listed.get(folder), there)
+        self.assertEqual({f for f in listed if f.startswith("skills/")},
+                         {p.parent.relative_to(REPO_ROOT).as_posix() for p in REPO_ROOT.glob("skills/*/SKILL.md")})
 
     def test_no_symlinks_and_no_forbidden_flags(self) -> None:
-        for path in REPO_ROOT.rglob("*"):
-            if ".git" in path.parts:
-                continue
-            self.assertFalse(path.is_symlink(), f"unexpected symlink: {path}")
-            if not path.is_file() or "core" in path.parts or path.name == "test_package.py":
-                continue
-            if path.suffix in (".md", ".py", ".json", ".svg"):
-                text = path.read_text(encoding="utf-8")
-                for flag in FORBIDDEN_FLAGS:
-                    self.assertNotIn(flag, text, f"forbidden flag {flag} found in {path}")
+        names = {p.relative_to(REPO_ROOT).as_posix() for p in repo_files(REPO_ROOT)}
+        self.assertLessEqual({"plugin.json", "hooks/inbox.py", "CHANGELOG.md", ".github/workflows/ci.yml",
+                              "core/swarm.py", "tests/test_package.py", "skills/agent-board/SKILL.md",
+                              "docs/agents.md"}, names)
+        self.assertEqual(scan_problems(REPO_ROOT), [])
+
+    def test_the_scan_finds_planted_faults_even_under_a_core_parent_dir(self) -> None:
+        planted = {"hooks/a.py": "no-verify", "ci.yml": "dangerously-skip-permissions", "CHANGELOG.md": "yes",
+                   "core/b.py": "no-gpg-sign", "c.json": "yolo"}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "core" / "repo"
+            root.mkdir(parents=True)
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            for name, flag in planted.items():
+                (root / name).parent.mkdir(exist_ok=True)
+                (root / name).write_text(f"run --{flag} now\n", encoding="utf-8")
+            (root / "main.tf.md").write_text("terraform apply -" + "auto-approve\n", encoding="utf-8")
+            (root / "fine.md").write_text("say yes, or --yesterday, or a-yes; no approval-skipping\n", encoding="utf-8")
+            (root / "file-link").symlink_to("fine.md")
+            found = scan_problems(root)
+        self.assertEqual({f.split(":")[0] for f in found}, {*planted, "main.tf.md", "file-link"})
 
 
 if __name__ == "__main__":
