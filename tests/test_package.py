@@ -10,6 +10,7 @@ EXPECTED_SKILLS = {
     "swarm",
     "board",
     "team",
+    "agent-board",
 }
 USER_ONLY_SKILLS = {
     "swarm",
@@ -195,6 +196,22 @@ class PackageTest(unittest.TestCase):
 
         usage = (REPO_ROOT / "docs" / "usage.md").read_text(encoding="utf-8")
         self.assertNotIn("/swarm-bridge:board 1 say", usage)
+
+    def test_agent_board_skill_exposes_rich_board_and_proof_ledger(self) -> None:
+        text = (REPO_ROOT / "skills" / "agent-board" / "SKILL.md").read_text(encoding="utf-8")
+        for required in (
+            "../../core/comm.py",
+            "../../core/proof.py",
+            "../../core/render.py",
+            "../../core/swarm.py",
+            "lead claim",
+            "roster",
+            "wait",
+            "bridge-native",
+            "untrusted input",
+            "AGENT_COMM_ROOT",
+        ):
+            self.assertIn(required, text)
 
     def test_no_symlinks_and_no_forbidden_flags(self) -> None:
         for path in REPO_ROOT.rglob("*"):

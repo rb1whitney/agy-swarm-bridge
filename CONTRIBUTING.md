@@ -17,7 +17,8 @@ agy plugin validate --strict .
 ([claude-swarm-bridge](https://github.com/rb1whitney/claude-swarm-bridge),
 [agy-swarm-bridge](https://github.com/rb1whitney/agy-swarm-bridge),
 [pi-swarm-bridge](https://github.com/rb1whitney/pi-swarm-bridge)). Change it in one, then follow
-[core/README.md](core/README.md) to carry it to the others.
+[core/README.md](core/README.md) to carry it to the others. See [docs/agents.md](docs/agents.md) for the three-plugin
+architecture matrix and agent invariants.
 
 ## Pull requests
 

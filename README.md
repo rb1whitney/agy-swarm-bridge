@@ -57,6 +57,7 @@ Next, fix a real bug: **[the usage guide](docs/usage.md)** walks through workflo
 | `/swarm-bridge:swarm` | User only | Engage or steer a swarm interactively (single agent vs team, plan approval, build, diff, apply) |
 | `/swarm-bridge:board` | User or model | Render runs, thread details, diffs, and reports directly in chat (`[<#\|topic>] [diff\|report\|all]`) |
 | `/swarm-bridge:team` | User only | Interactively configure teams, named presets, retro lessons (`learn <topic> [words]`, `dismiss <topic>`), models, and diagnostics |
+| `/swarm-bridge:agent-board` | User or model | Open-board cross-harness coordination (`lead`/`join`/`peer` via `core/comm.py`), rich board inspection, and hash-chained proof ledger (`core/proof.py`) |
 
 `/swarm-bridge:swarm` and `/swarm-bridge:team` set `disable-model-invocation: true`, so only you can invoke them.
 `/swarm-bridge:board` is read-only (`render.py --read-only`); posting replies to a run or plain topic happens through `/swarm-bridge:swarm`. You never need to type follow-up slash commands or copy topic slugs; every step uses
